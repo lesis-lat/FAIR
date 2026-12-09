@@ -7,12 +7,13 @@ use lib "$FindBin::Bin/../lib";
 
 use FAIR::Cache
   qw(new_graph save_graph save_cache graph_add_node graph_add_edge);
+use FAIR::Storage       qw(data_path);
 use FAIR::Visualization qw(generate_html_from_files);
 
 our $VERSION = '0.1.0';
 
-my $CACHE_PATH = 'cache.json';
-my $GRAPH_PATH = 'graph.json';
+my $CACHE_PATH = data_path('demo-cache.json');
+my $GRAPH_PATH = data_path('demo-graph.json');
 
 my $graph = new_graph(directed => 1);
 
@@ -79,9 +80,8 @@ save_cache($CACHE_PATH, $cache);
 save_graph($GRAPH_PATH, $graph);
 
 my $html_file = generate_html_from_files(
-    $GRAPH_PATH,
-    $CACHE_PATH,
-    'alice',
+    $GRAPH_PATH, $CACHE_PATH, 'alice',
     suspicious_calc => 0,
+    output_file     => data_path('demo-graph.html'),
 );
 print "Generated $html_file\n";

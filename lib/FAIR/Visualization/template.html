@@ -1,0 +1,2932 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__FAIR_TITLE__</title>
+  <script>
+    (function () {
+      var theme = 'light';
+      try {
+        var stored = localStorage.getItem('lesis-theme') || 'system';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (stored !== 'light' && prefersDark)) {
+          theme = 'dark';
+        }
+      } catch (error) {
+        theme = 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --gray-0: #fff;
+      --gray-25: #fcfcfd;
+      --gray-50: #fafafa;
+      --gray-100: #f5f5f6;
+      --gray-150: #efeff1;
+      --gray-200: #e8e8ea;
+      --gray-300: #dcdce0;
+      --gray-400: #b4b4bb;
+      --gray-500: #8b8b93;
+      --gray-600: #63636b;
+      --gray-800: #2a2a30;
+      --gray-900: #18181b;
+      --surface: var(--gray-0);
+      --surface-raised: var(--gray-0);
+      --surface-muted: var(--gray-50);
+      --surface-sunken: var(--gray-100);
+      --surface-nav: var(--gray-25);
+      --surface-hover: var(--gray-100);
+      --surface-active: var(--gray-150);
+      --canvas: var(--gray-0);
+      --text: var(--gray-900);
+      --text-secondary: var(--gray-600);
+      --text-muted: var(--gray-600);
+      --text-faint: #707079;
+      --border: var(--gray-200);
+      --border-strong: var(--gray-300);
+      --border-subtle: var(--gray-150);
+      --control-border: var(--gray-500);
+      --accent: var(--gray-900);
+      --accent-hover: var(--gray-800);
+      --accent-fg: var(--gray-0);
+      --critical: #c0362f;
+      --critical-bg: #fdf0ef;
+      --critical-text: #94241e;
+      --high: #dd7a2e;
+      --high-bg: #fdf4ea;
+      --high-text: #97501a;
+      --medium: #d9ad3c;
+      --medium-bg: #fcf8e6;
+      --medium-text: #7d5f11;
+      --low: #a67c4e;
+      --low-bg: #f8f3ec;
+      --low-text: #6d4f2c;
+      --info: #c2b5a6;
+      --info-bg: #f8f6f3;
+      --info-text: #6b6055;
+      --neutral-mark: #9aa0ab;
+      --neutral-bg: var(--gray-100);
+      --neutral-text: var(--gray-600);
+      --cat-1: #2a78d6;
+      --cat-1-bg: #eff4fc;
+      --cat-1-text: #1f5ba3;
+      --cat-2: #e87ba4;
+      --cat-2-bg: #fdf1f5;
+      --cat-2-text: #a83c66;
+      --cat-3: #4a3aa7;
+      --cat-3-bg: #f1f0fa;
+      --cat-3-text: #3b2e85;
+      --seed-1: var(--cat-1);
+      --seed-2: var(--cat-2);
+      --seed-3: var(--cat-3);
+      --seed-4: #0e8a9c;
+      --seed-5: #a24bbf;
+      --seed-6: #5c6f91;
+      --seed-7: #13907c;
+      --seed-8: #6c93d8;
+      --seed-9: #8578d6;
+      --seed-10: #c25c88;
+      --shared-fill: var(--gray-900);
+      --on-mark: var(--gray-0);
+      --edge: #a4a6ae;
+      --label-halo: var(--gray-50);
+      --stage-dot: var(--border-strong);
+      --shadow-xs: 0 1px 2px rgb(24 24 27 / 4%);
+      --shadow-sm: 0 1px 2px rgb(24 24 27 / 5%), 0 1px 3px rgb(24 24 27 / 4%);
+      --shadow-md: 0 2px 4px rgb(24 24 27 / 4%), 0 8px 20px rgb(24 24 27 / 7%);
+      --shadow-lg: 0 4px 8px rgb(24 24 27 / 4%), 0 20px 44px rgb(24 24 27 / 12%);
+      --focus-border: var(--gray-500);
+      --focus-glow: var(--gray-150);
+      --focus-ring: var(--gray-900);
+      --scrollbar-thumb: var(--gray-300);
+      --font-sans: 'IBM Plex Sans', -apple-system, blinkmacsystemfont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, sfmono-regular, menlo, monospace;
+      --text-2xs: 11px;
+      --text-xs: 12px;
+      --text-sm: 13px;
+      --text-base: 14px;
+      --text-md: 15px;
+      --text-lg: 17px;
+      --tracking-wide: 0.06em;
+      --tracking-tag: 0.09em;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --ease: cubic-bezier(0.2, 0, 0.1, 1);
+      --duration: 140ms;
+      --header-height: 64px;
+      --control-height: 36px;
+      --control-height-sm: 30px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --surface: #1f1f23;
+      --surface-raised: #26262b;
+      --surface-muted: #1b1b1f;
+      --surface-sunken: #141417;
+      --surface-nav: #1b1b1f;
+      --surface-hover: #26262b;
+      --surface-active: #2f2f35;
+      --canvas: var(--gray-900);
+      --text: #f2f2f4;
+      --text-secondary: var(--gray-400);
+      --text-muted: #a1a1aa;
+      --text-faint: #9696a0;
+      --border: #2f2f36;
+      --border-strong: #3d3d45;
+      --border-subtle: #26262b;
+      --control-border: #747480;
+      --accent: #f2f2f4;
+      --accent-hover: var(--gray-0);
+      --accent-fg: var(--gray-900);
+      --critical: #ce564a;
+      --critical-bg: #472a26;
+      --critical-text: #e9a399;
+      --high: #e58845;
+      --high-bg: #452c1c;
+      --high-text: #dfab89;
+      --medium: #efc55e;
+      --medium-bg: #3d3116;
+      --medium-text: #cbb583;
+      --low: #ae875c;
+      --low-bg: #3c3024;
+      --low-text: #cab39b;
+      --info: #d3c5b4;
+      --info-bg: #36322d;
+      --info-text: #bfb6aa;
+      --neutral-mark: #9797a2;
+      --neutral-bg: #26262b;
+      --neutral-text: var(--gray-400);
+      --cat-1: #4992f2;
+      --cat-1-bg: #23344a;
+      --cat-1-text: #92baf0;
+      --cat-2: #d46a93;
+      --cat-2-bg: #452933;
+      --cat-2-text: #e1a3b8;
+      --cat-3: #6156c0;
+      --cat-3-bg: #303049;
+      --cat-3-text: #b0b0ee;
+      --seed-4: #2bb3c6;
+      --seed-5: #c072dc;
+      --seed-6: #8797b8;
+      --seed-7: #34b89f;
+      --seed-8: #9bbcf5;
+      --seed-9: #b3a8f0;
+      --seed-10: #e7a1c0;
+      --shared-fill: #f2f2f4;
+      --on-mark: #141417;
+      --edge: #5a5d67;
+      --label-halo: #1b1b1f;
+      --stage-dot: #34343b;
+      --shadow-xs: 0 1px 2px rgb(0 0 0 / 30%);
+      --shadow-sm: 0 1px 2px rgb(0 0 0 / 34%), 0 1px 3px rgb(0 0 0 / 28%);
+      --shadow-md: 0 2px 4px rgb(0 0 0 / 30%), 0 8px 20px rgb(0 0 0 / 44%);
+      --shadow-lg: 0 4px 8px rgb(0 0 0 / 32%), 0 20px 44px rgb(0 0 0 / 56%);
+      --focus-border: var(--gray-400);
+      --focus-glow: rgb(242 242 244 / 14%);
+      --focus-ring: var(--gray-400);
+      --scrollbar-thumb: #3d3d45;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    ::selection { background: var(--border-strong); }
+    * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+    :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      min-height: 560px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: var(--header-height);
+      padding: var(--space-2) var(--space-5);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-nav);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+    }
+    .brand-mark { display: block; width: 19px; height: 20px; }
+    .brand-mark-dark { display: none; }
+    [data-theme="dark"] .brand-mark-light { display: none; }
+    [data-theme="dark"] .brand-mark-dark { display: block; }
+    .brand-name {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: var(--tracking-tag);
+    }
+    .crumb-sep { flex: none; color: var(--text-faint); }
+    .crumb { min-width: 0; }
+    h1 {
+      margin: 0;
+      font-size: var(--text-md);
+      font-weight: 600;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .subtitle { color: var(--text-secondary); font-size: var(--text-xs); }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-left: auto;
+      min-width: 0;
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+    .stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+    .stat strong { font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--text-muted); font-size: var(--text-xs); }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+    }
+    .theme-toggle:hover { background: var(--surface-hover); color: var(--text); }
+    .theme-toggle .icon-sun { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+    .layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      min-height: 0;
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      overflow-y: auto;
+      border-right: 1px solid var(--border);
+      background: var(--surface-nav);
+    }
+    .panel {
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+    .panel > summary {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 24px;
+      list-style: none;
+      cursor: pointer;
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+    .panel > summary::-webkit-details-marker { display: none; }
+    .panel > summary::before {
+      display: inline-block;
+      flex: none;
+      width: 6px;
+      height: 6px;
+      margin: 0 4px 2px 1px;
+      content: '';
+      border-right: 1.5px solid var(--text-secondary);
+      border-bottom: 1.5px solid var(--text-secondary);
+      transform: rotate(-45deg);
+      transition: transform var(--duration) var(--ease);
+    }
+    .panel[open] > summary::before { transform: rotate(45deg); margin-bottom: 4px; }
+    .panel-body { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); }
+    .section-count {
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-sunken);
+      color: var(--text-muted);
+      font-size: var(--text-2xs);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .section-count:empty { display: none; }
+    .subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-top: var(--space-1);
+      color: var(--text-muted);
+      font-size: var(--text-2xs);
+      font-weight: 500;
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+    }
+    .list { display: flex; flex-direction: column; gap: 2px; }
+    .list.scroll { max-height: 260px; overflow-y: auto; margin-right: -4px; padding-right: 4px; }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      width: 100%;
+      min-height: 32px;
+      padding: 5px var(--space-2);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      font-size: var(--text-sm);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+    }
+    .row:hover { background: var(--surface-hover); }
+    .row.active { background: var(--surface-active); border-color: var(--border-strong); }
+    .row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row .muted { color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dot {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 10%);
+    }
+    .dots { display: inline-flex; gap: 3px; flex: none; }
+    .seed-row input, .toggle input, .inline input[type="range"] { accent-color: var(--accent); }
+    .seed-row input { margin: 0; }
+    .seed-row.is-off { color: var(--text-faint); }
+    .seed-row.is-off .dot { opacity: 0.35; }
+    .seed-bulk { align-items: center; margin-bottom: var(--space-1); }
+    .seed-bulk .note { margin-left: auto; }
+    .row-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-faint);
+      cursor: pointer;
+    }
+    .row-action:hover { background: var(--surface-active); color: var(--text); }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: var(--tracking-tag);
+      line-height: 1;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .tag::before {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      content: '';
+      border-radius: 50%;
+      background: currentcolor;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      line-height: 14px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+    }
+    .pill.direct { background: var(--cat-3-bg); color: var(--cat-3-text); }
+    .pill.yes { background: var(--cat-1-bg); color: var(--cat-1-text); }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; }
+    .kbd {
+      padding: 0 5px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .input {
+      width: 100%;
+      min-height: var(--control-height);
+      padding: 8px 11px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      font-size: var(--text-sm);
+      transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+    }
+    .input::placeholder { color: var(--text-faint); }
+    .input:focus { outline: none; border-color: var(--focus-border); box-shadow: 0 0 0 3px var(--focus-glow); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--control-height-sm);
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip:hover { background: var(--surface-hover); }
+    .chip[aria-pressed="false"] { color: var(--text-faint); box-shadow: none; background: transparent; border-style: dashed; }
+    .chip[aria-pressed="false"] svg { opacity: 0.4; }
+    .segmented {
+      display: flex;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-sunken);
+    }
+    .segmented button {
+      flex: 1;
+      min-height: 26px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .segmented button:hover { color: var(--text); }
+    .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+    .toggle { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); cursor: pointer; }
+    .toggle input { margin: 0; }
+    .inline { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); }
+    .inline input[type="range"] { flex: 1; min-width: 0; }
+    .inline > span:last-child { min-width: 34px; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: var(--control-height-sm);
+      padding: 0 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+    }
+    .btn:hover { background: var(--surface-hover); }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .inspector-head { display: flex; flex-direction: column; gap: 6px; }
+    .inspector-name { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+    .inspector-name a { color: inherit; text-decoration: none; }
+    .inspector-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .inspector-full { color: var(--text-secondary); font-size: var(--text-sm); overflow-wrap: anywhere; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+      font-size: var(--text-2xs);
+      font-weight: 500;
+      line-height: 16px;
+      white-space: nowrap;
+    }
+    .badge .dot { width: 6px; height: 6px; box-shadow: none; }
+    .badge-severity-critical { background: var(--critical-bg); color: var(--critical-text); }
+    .badge-severity-high { background: var(--high-bg); color: var(--high-text); }
+    .badge-severity-medium { background: var(--medium-bg); color: var(--medium-text); }
+    .badge-severity-low { background: var(--low-bg); color: var(--low-text); }
+    .badge-severity-informative { background: var(--info-bg); color: var(--info-text); }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: var(--space-2) 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+    }
+    .metric-label { color: var(--text-muted); font-size: var(--text-2xs); }
+    .metric-value { font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .note { color: var(--text-faint); font-size: var(--text-2xs); }
+    .empty { color: var(--text-secondary); font-size: var(--text-sm); }
+    .stage {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      background-color: var(--surface-muted);
+      background-image: radial-gradient(var(--stage-dot) 0.7px, transparent 0.7px);
+      background-size: 18px 18px;
+    }
+    #graph, #graph svg { display: block; width: 100%; height: 100%; }
+    #graph svg { cursor: grab; touch-action: none; }
+    #graph svg:active { cursor: grabbing; }
+    .node { cursor: pointer; }
+    .node:focus-visible { outline: none; }
+    .node:focus-visible circle.core { stroke: var(--focus-ring); stroke-width: 2.5; }
+    .node-label {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      fill: var(--text-secondary);
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: var(--label-halo);
+      stroke-width: 3px;
+      stroke-linejoin: round;
+    }
+    .node-label.seed { font-size: 12px; font-weight: 600; fill: var(--text); }
+    .badge-mark { font-family: var(--font-sans); font-size: 10px; font-weight: 700; fill: var(--on-mark); pointer-events: none; }
+    .stage-overlay { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: var(--space-2); }
+    .floating {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+    .zoom-controls { top: var(--space-3); right: var(--space-3); flex-direction: row; gap: 2px; padding: 3px; }
+    .zoom-controls button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--control-height-sm);
+      height: var(--control-height-sm);
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .zoom-controls button:hover { background: var(--surface-hover); color: var(--text); }
+    .legend { left: var(--space-3); bottom: var(--space-3); max-width: 290px; padding: 10px var(--space-3); }
+    .legend > summary { list-style: none; cursor: pointer; }
+    .legend > summary::-webkit-details-marker { display: none; }
+    #legend { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-2); }
+    .legend-title { color: var(--text-secondary); }
+    #legend .legend-title { margin-top: 4px; }
+    #legend .legend-title::before { display: none; }
+    .legend-row { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-xs); }
+    .edge-sample { display: block; flex: none; }
+    .banner {
+      top: var(--space-3);
+      left: 50%;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100% - 160px);
+      padding: 6px 6px 6px var(--space-3);
+      font-size: var(--text-sm);
+      transform: translateX(-50%);
+    }
+    .banner .tag { color: var(--text); }
+    #banner-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .message {
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-5);
+      pointer-events: none;
+    }
+    .message-card {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-3);
+      max-width: 420px;
+      padding: 28px var(--space-5);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: var(--text-sm);
+      text-align: center;
+      pointer-events: auto;
+    }
+    .tooltip {
+      position: fixed;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-width: 290px;
+      padding: 10px var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-lg);
+      font-size: var(--text-xs);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms var(--ease);
+    }
+    .tooltip .tag { margin-bottom: 3px; }
+    .tooltip strong { font-size: var(--text-sm); font-weight: 600; }
+    .tooltip .muted { color: var(--text-secondary); }
+    .reduced-motion * { transition: none !important; animation: none !important; }
+    @media (max-width: 960px) {
+      .app { height: auto; }
+      .topbar { flex-wrap: wrap; padding: var(--space-3) var(--space-4); }
+      .crumb-sep { display: none; }
+      .crumb { flex-basis: 100%; order: 1; }
+      .topbar-actions { order: 2; }
+      .topbar-actions { width: 100%; margin-left: 0; justify-content: space-between; }
+      .stats { justify-content: flex-start; }
+      .layout { grid-template-columns: 1fr; }
+      .stage { order: -1; height: 72vh; min-height: 460px; }
+      .sidebar { overflow: visible; border-right: 0; border-top: 1px solid var(--border); }
+      .banner { max-width: calc(100% - 24px); top: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark brand-mark-light" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE8AAABUCAYAAADDJWreAAAENUlEQVR42u2dz4sUVxDHP/W6Z13dTfAmIuIhJ4Osf0CSWzzoRdD/QfToUcxFgn+BB/EghJwjgUAg5LKJHvaioAgexJt49AfC/nCnuyuHee10Zrfd6Znpntc9VbA0O13d/eY7VfWq6r2qFpHeJnAIUIaUAD1V+Rl2bwExkAIq0lsHfvA8kedPPc8fqv1L/nMBEpHeHeAa0Pc8ANmAR1+qJmv58wY88VURuePvGREmCbAVA0dKTkagK/ucWy2A4/xnzv+t7mXXVZAchPyo/vqVwj1yWvEgS8DgAay4khNakJBRykZ4muAPkTKH0cRk4E1BcYjq4CeQJBDhcm0C74gfV2ySV03iAP4B7npXxc1R4jLQ70DO+rG5FoCXbKiyEYQzJ73bQCvAG8vONKiRSYkPHDR4WuL/NWk68igrayN4oTvIwYEXDX7t6IKIu15mZ2qSNgc8Vu3fqPLMOLBgG5A14Mc5CPwx4EYVqQ9Rbbe9m5I0ND6fvZGPXYgwnFdhbTCrEk3yLIttOxbb5q5KVoPLIkPb2k3wDnmNWDLJqyZxgL4CnoKkoNEMJU5BvgG+KmSyOwNe6g8PVHlQU6z6N3COz2so3UuGCvUlfaXrE4bMaFzZUJoXK5OcgbkqVVUrhd5Z0ItTxLb+On0E6XqdpilA8PS8iNyawf1+VWV9mBVeDLXdLiwATTI+f51sLmKE4Qrjiqf4Xs7WbW3CmCiTPE5GWQw89qSHpHA0yatAm8CnMSeMpXkCHBJ4fntF8ovq8p8HqKVCtiyS/QtyvMH1juAlbwd2Xo8XxsWJqW21hKVPL7FsE0b1dVuZ88K4+XkGnoFn4Bl4RgaegWfgGXhGBp6BZ+AZeEZhZFXyugs5IJsS3C75OID0045J3mS0BEvfMiihP0Dydt8AWwbeZ1srJ0T0OWPsAFDtXYH+fT/mvkneeJNW5DfuLJvalvcz4IAKnczAo/Kq/0x3sJuft0CSN23PgCTUViFNgLc6Zc+AuFCfsTDgZQCq3AV94v+XCScUAffXFxrZdBM8SB4CD2uqxu4seFKoXHQzKnLJFkVttfClU7CUlNGUkiclIRTA9yLxC2qoxFZ1N2H392Evgu6Ax7D3nZyuaf45GcI+5DptXh0Jy3x77W7X/bw64tBiptkmjEWeMNKG3Y/US10XUlJ61DdQbbJtB8DhDoAnv4GuNdjfLi8BfRZadiWuGjGo9n8iiF4E7bR50RwrwFu1busC6t8pbQNvK6DOsa1xVaJBHxK9DPEpL4E6R3V1qtyDZGNYTh8ueHkvuzPAmTB+Z30KtAK8kNp05LHtdtv8vBA6xzbWM8Bi24bB0xaPXyuemym/I/A6/pEXlpSZHbeXX+Nq/PuasOhLz46B94Td6C9vMvNxnxeRvAW+HimTz/nf7XOvtwx6GKQjr+CJ/Ln/ZapF5IOqbpb0O9j6D+1hH53TP+L7AAAAAElFTkSuQmCC" alt="LESIS">
+        <img class="brand-mark brand-mark-dark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE8AAABUCAYAAADDJWreAAAD3UlEQVR42u2cv2sUURDHP7O3+eUPIoilCIKd4I9WEAQ7Jf+EtTZ2VtH/wM4fYGWTThC0CGKUpJXYaMDCxsLCTkxMcntjcfPIEpPL7d3t3tu9GVh2s/du8+67897M972ZQVW39H/ZtfMjAFVNVVXs+qN91s61D9evrE1LVVO7frLvmaqqmZ2/qGrL2k3Z+d4B7WOUXwkww+Eyd8C92YLt53q0nwWkQPuYZDYBtEcD7fNeVe1jEk1wGVgcvCEkjbBPHaBtRwzKldQJvGPWr9Q1r5jGAbwDzgAZ0BpTX8T6cwO4aNdJ9OCJyBqwFoU5VX1cF/BCh5MIDFlqc+5c3QyG5oZwtWNVpGMvEBFpq2qnVuCJiNbFUY4JvBbQVtUF4O5h80xJc20CrInIok0btQMvcNxLwM0x/P95YLHuTvKWuSntivoXXKLfTWAYif0YrdDPaw0yRTi3bRi3Da5KpwSXRQ5YP2wUeDM2IqZd84ppHMA3YL0EbqvABeCEXUuTwMvMSV4Clkqifh+A6zYdtBq3GBo2mkbNl+250nSDIWHnbVjmICJZnvaparOtrZHzDrirUnQKyVT1MnB7CG4bvrciIqtFuGrtwQMWgIcjeN5TYNWe25kUJ3kztwE0SP/C9/5MIsNIcv1Kh/hdie/busEozATyRz9rgA4ee8tDkju75hU0GLt9GowpB2/PSgI8B173IO9inx0HVoDToyL6TWAYW8D3Pvjq9LjjWdJIFwbkCCOhdDek3WAU2bdVVTGS3/H4PDy40cFzcfAcPAfPwXNx8Bw8B8/Bc3HwHDwmeFUlsY3pnvEQIczfwdsTFZEd17zBZEpVz9ONFJAjdst+isi2g7c3154FvtJfBMAd4KVd77rmdbVtus/d/zkftsVrCmS5FE4Hr+Cu/8gjOt3PmxDNG7ZmQDvWkiFVgHdyyJoBaS4/Y2LACxP8M+DzCMJk3+97bnPBC3RKRJaB5RJeSvOHrRXaGoVhymLjt2nZSSiWC5HFmNwSG3hqsSZZSTEstQdPeviL11T104id2pDA90BE3oZaBE0CT3JuyZWS+nouhjjkUodtCc5sWFXZafqcVwYPDRV+xLnthHPbLHdQURKz0BBuO28Wr8qyHY3htm+AH2MoV7QR2+pKWtRJFZH7RFCLoJaaV2byb5/spTbDNrF8/3TU+fkDDt9agbcpIrFUjq2NqxKG5i1VPWV/6xg1ToAXIrKeS6ePArykB3hX7YhBNuhW+okKvKPeeieCbMiUbl29Wvl5MVSOraxmgHNbB8/Bo4KwDBln+4QIFxkPkb8H0LTtAu0Pu9frs15GavsfBSIousEjUHUAAAAASUVORK5CYII=" alt="LESIS">
+        <span class="brand-name">FAIR</span>
+      </div>
+      <svg class="crumb-sep" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <div class="crumb">
+        <h1 id="title">__FAIR_TITLE__</h1>
+        <div class="subtitle" id="subtitle"></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="stats" id="stats"></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Controls">
+        <details class="panel" id="panel-overlay" open hidden>
+          <summary><span>Profiles</span><span class="section-count" id="seed-count"></span></summary>
+          <div class="panel-body">
+            <div class="list" id="seed-list"></div>
+            <label class="toggle"><input type="checkbox" id="shared-only"> Only accounts shared by 2+ profiles</label>
+            <div class="subhead"><span>Connections between profiles</span></div>
+            <div class="list scroll" id="pair-list"></div>
+            <div class="subhead"><span>Accounts in common</span><span class="section-count" id="bridge-count"></span></div>
+            <div class="list scroll" id="bridge-list"></div>
+          </div>
+        </details>
+        <details class="panel" open>
+          <summary>Selection</summary>
+          <div class="panel-body" id="inspector"></div>
+        </details>
+        <details class="panel" open>
+          <summary>Filters</summary>
+          <div class="panel-body">
+            <div class="field">
+              <label class="field-label" for="search-input">Search account <span class="kbd">/</span></label>
+              <input class="input" id="search-input" type="search" placeholder="Username or name" autocomplete="off">
+            </div>
+            <div class="field" id="color-field">
+              <span class="field-label">Color nodes by</span>
+              <div class="segmented" id="color-mode" role="group" aria-label="Color mode"></div>
+            </div>
+            <div class="field">
+              <span class="field-label">Interaction types</span>
+              <div class="chips" id="edge-types"></div>
+            </div>
+            <div class="field" id="score-field" hidden>
+              <span class="field-label">Minimum risk score</span>
+              <div class="inline">
+                <input id="min-score" type="range" min="0" max="1" step="0.01" value="0" aria-label="Minimum risk score">
+                <span id="min-score-value">0.00</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="toggle"><input type="checkbox" id="focus-mode"> Focus on selection</label>
+              <div class="inline" id="hops-row">
+                <span class="field-label">Hops</span>
+                <input id="hops" type="range" min="1" max="4" step="1" value="2" aria-label="Focus hops">
+                <span id="hops-value">2</span>
+              </div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="cluster-mode"> Collapse distant clusters</label>
+            <div class="field">
+              <label class="toggle"><input type="checkbox" id="timeline-mode"> Timeline</label>
+              <div class="inline">
+                <button class="btn" id="timeline-play" type="button">Play</button>
+                <input id="timeline-progress" type="range" min="0" max="100" step="1" value="100" aria-label="Timeline position">
+                <span id="timeline-label">100%</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="reset-filters" type="button">Reset filters</button>
+              <button class="btn" id="toggle-motion" type="button">Reduce motion</button>
+            </div>
+          </div>
+        </details>
+        <details class="panel">
+          <summary>Export</summary>
+          <div class="panel-body">
+            <div class="btn-row">
+              <button class="btn" id="export-png" type="button">PNG</button>
+              <button class="btn" id="export-svg" type="button">SVG</button>
+              <button class="btn" id="export-json" type="button">JSON</button>
+              <button class="btn" id="export-csv" type="button">CSV</button>
+            </div>
+            <div class="note">Exports contain what is currently visible, in the current theme.</div>
+          </div>
+        </details>
+      </aside>
+      <main class="stage" id="stage">
+        <div id="graph"></div>
+        <div class="stage-overlay floating zoom-controls" aria-label="Zoom">
+          <button id="zoom-in" type="button" title="Zoom in (+)" aria-label="Zoom in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="zoom-out" type="button" title="Zoom out (-)" aria-label="Zoom out"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button id="zoom-fit" type="button" title="Fit (F)" aria-label="Fit to view"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="stage-overlay floating banner" id="banner" hidden>
+          <span class="tag" id="banner-tag">Path</span>
+          <span id="banner-text"></span>
+          <button class="btn" id="banner-clear" type="button">Clear</button>
+        </div>
+        <details class="stage-overlay floating legend" id="legend-box"><summary class="tag legend-title">Legend</summary><div id="legend"></div></details>
+        <div class="stage-overlay message" id="message" hidden></div>
+      </main>
+    </div>
+  </div>
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+  <script id="fair-data" type="application/json">__FAIR_DATA__</script>
+  <script>
+  (function () {
+    'use strict';
+
+    const payload = JSON.parse(document.getElementById('fair-data').textContent);
+    const SEED_SLOTS = 10;
+    const EDGE_DASHES = {comment: null, mention: '5 3', tag: '1.5 3', unknown: '8 3 1.5 3'};
+    const INTERACTION_COLORS = {bidirectional: 'var(--cat-3)', incoming: 'var(--cat-1)', outgoing: 'var(--cat-2)', none: 'var(--neutral-mark)'};
+    const SHARED_FILL = 'var(--shared-fill)';
+    const NEUTRAL_FILL = 'var(--neutral-mark)';
+    const EDGE_STROKE = 'var(--edge)';
+    const EMPHASIS_STROKE = 'var(--accent)';
+    const SEVERITY_LEVELS = [
+      {id: 'critical', label: 'Critical', min: 0.8},
+      {id: 'high', label: 'High', min: 0.6},
+      {id: 'medium', label: 'Medium', min: 0.4},
+      {id: 'low', label: 'Low', min: 0.2},
+      {id: 'informative', label: 'Informative', min: 0, token: 'info'}
+    ];
+
+    const mainUser = String(payload.main_user || '');
+    const overlay = payload.overlay || null;
+    const seeds = overlay ? overlay.seeds.map(String) : [mainUser];
+    const seedSet = new Set(seeds);
+    const seedColor = new Map(seeds.map((seed, index) => [seed, `var(--seed-${(index % SEED_SLOTS) + 1})`]));
+    const riskThreshold = Number(payload.risk_threshold) || 0.6;
+
+    const el = (id) => document.getElementById(id);
+    const graphRoot = el('graph');
+    const tooltip = el('tooltip');
+    const messageBox = el('message');
+
+    const sourceNodes = (payload.nodes || []).map((node) => {
+      const id = String(node.id);
+      const sources = Array.isArray(node.sources) ? node.sources.map(String) : [];
+      return {
+        id,
+        full_name: String(node.full_name || ''),
+        size: Number(node.size) || 4,
+        interaction_type: node.interaction_type || 'none',
+        followers: Number(node.followers) || 0,
+        following: Number(node.following) || 0,
+        suspicious_score: Number(node.suspicious_score) || 0,
+        sources,
+        is_seed: seedSet.has(id),
+        cache_source: node.cache_source || '',
+        profile_cached_at: node.profile_cached_at || ''
+      };
+    });
+    const nodeById = new Map(sourceNodes.map((node) => [node.id, node]));
+    const hasScores = Boolean(payload.suspicious_calc) || sourceNodes.some((node) => node.suspicious_score > 0);
+
+    const sourceLinks = (payload.links || [])
+      .filter((link) => nodeById.has(String(link.source)) && nodeById.has(String(link.target)))
+      .map((link, index) => ({
+        key: `${link.source}\u0000${link.target}`,
+        pair: pairKey(String(link.source), String(link.target)),
+        source: String(link.source),
+        target: String(link.target),
+        type: link.type || 'unknown',
+        width: Number(link.width) || 1,
+        interaction_count: Number(link.interaction_count) || 0,
+        last_interaction: String(link.last_interaction || ''),
+        time: parseTimeValue(link.last_interaction),
+        order: index
+      }));
+    assignTimelinePositions(sourceLinks);
+
+    const fullAdjacency = new Map(sourceNodes.map((node) => [node.id, new Set()]));
+    for (const link of sourceLinks) {
+      fullAdjacency.get(link.source).add(link.target);
+      fullAdjacency.get(link.target).add(link.source);
+    }
+    const edgeTypes = [...new Set(sourceLinks.map((link) => link.type))].sort();
+
+    const COLOR_MODES = [];
+    if (overlay) {
+      COLOR_MODES.push({id: 'profile', label: 'Profile'});
+    }
+    if (hasScores) {
+      COLOR_MODES.push({id: 'risk', label: 'Risk'});
+    }
+    COLOR_MODES.push({id: 'interaction', label: 'Direction'});
+
+    const defaults = {
+      search: '',
+      minScore: 0,
+      edgeTypes: new Set(edgeTypes),
+      colorMode: COLOR_MODES[0].id,
+      focusMode: false,
+      hops: 2,
+      clusterMode: false,
+      timelineMode: false,
+      timelineValue: 1,
+      hiddenSeeds: new Set(),
+      sharedOnly: false
+    };
+    const state = {
+      ...defaults,
+      edgeTypes: new Set(defaults.edgeTypes),
+      hiddenSeeds: new Set(),
+      selectedId: nodeById.has(mainUser) ? mainUser : (sourceNodes[0] ? sourceNodes[0].id : null),
+      hoverId: null,
+      highlight: null,
+      timelineRunning: false,
+      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      zoomK: 1
+    };
+
+    let svg = null;
+    let viewport = null;
+    let linkLayer = null;
+    let nodeLayer = null;
+    let linkSelection = null;
+    let nodeSelection = null;
+    let simulation = null;
+    let zoomBehavior = null;
+    let rendered = {nodes: [], links: [], adjacency: new Map()};
+    let pendingFit = true;
+    let autoFit = true;
+    let timelineTimer = null;
+    const clusterNodes = new Map();
+    let anchors = new Map();
+    let liveOverlay = null;
+
+    setupTheme();
+    renderHeader();
+    if (typeof d3 === 'undefined') {
+      showMessage('The graph library (d3) could not be loaded. Check your internet connection and reload this file.');
+      return;
+    }
+    restoreHiddenSeeds();
+    liveOverlay = overlay ? computeOverlay() : null;
+    buildControls();
+    buildOverlayPanel();
+    setupStage();
+    renderGraph();
+
+    function renderHeader() {
+      const parts = [`Generated ${formatDate(payload.generated_at)}`];
+      if (overlay) {
+        parts.push(`${seeds.length} profiles overlaid`);
+      }
+      el('subtitle').textContent = parts.join(' · ');
+    }
+
+    function setupTheme() {
+      const storageKey = 'lesis-theme';
+      const toggle = el('theme-toggle');
+      const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      const readPreference = () => {
+        try {
+          const stored = localStorage.getItem(storageKey);
+          return stored === 'light' || stored === 'dark' ? stored : 'system';
+        } catch (error) {
+          return 'system';
+        }
+      };
+      const resolve = (preference) => {
+        if (preference === 'light' || preference === 'dark') {
+          return preference;
+        }
+        return media && media.matches ? 'dark' : 'light';
+      };
+      const apply = (preference) => {
+        const theme = resolve(preference);
+        document.documentElement.setAttribute('data-theme', theme);
+        const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+        toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+      };
+      toggle.addEventListener('click', () => {
+        const next = resolve(readPreference()) === 'dark' ? 'light' : 'dark';
+        try {
+          localStorage.setItem(storageKey, next);
+        } catch (error) {
+          toggle.dataset.storage = 'unavailable';
+        }
+        apply(next);
+      });
+      if (media && media.addEventListener) {
+        media.addEventListener('change', () => {
+          if (readPreference() === 'system') {
+            apply('system');
+          }
+        });
+      }
+      window.addEventListener('storage', (event) => {
+        if (event.key === storageKey) {
+          apply(readPreference());
+        }
+      });
+      apply(readPreference());
+    }
+
+    function renderStats() {
+      const stats = el('stats');
+      stats.replaceChildren();
+      const addStat = (label, value) => {
+        const pill = document.createElement('div');
+        pill.className = 'stat';
+        pill.append(textElement('strong', '', value), textElement('span', '', label));
+        stats.append(pill);
+      };
+      const visibleUsers = rendered.nodes.filter((node) => !node.synthetic).length;
+      addStat('accounts', visibleUsers === sourceNodes.length ? String(visibleUsers) : `${visibleUsers}/${sourceNodes.length}`);
+      addStat('interactions', String(rendered.links.length));
+      if (overlay) {
+        addStat('profiles', `${liveOverlay.seeds.length}/${seeds.length}`);
+        addStat('in common', String(liveOverlay.bridges.filter((bridge) => !bridge.is_seed).length));
+        const connected = liveOverlay.pairs.filter((pair) => pair.has_connection).length;
+        addStat('pairs connected', `${connected}/${liveOverlay.pairs.length}`);
+      }
+      if (hasScores) {
+        addStat('suspicious', String(rendered.nodes.filter((node) => !node.synthetic && node.suspicious_score >= riskThreshold).length));
+      }
+    }
+
+    function buildControls() {
+      const searchInput = el('search-input');
+      let searchTimer = null;
+      searchInput.addEventListener('input', () => {
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(() => {
+          state.search = searchInput.value.trim().toLowerCase();
+          renderGraph();
+        }, 150);
+      });
+      searchInput.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter') {
+          return;
+        }
+        const match = rendered.nodes.find((node) => !node.synthetic && matchesSearch(node));
+        if (match) {
+          selectNode(match.id, {center: true});
+        }
+      });
+
+      const colorMode = el('color-mode');
+      el('color-field').hidden = COLOR_MODES.length < 2;
+      for (const mode of COLOR_MODES) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = mode.label;
+        button.dataset.mode = mode.id;
+        button.addEventListener('click', () => {
+          state.colorMode = mode.id;
+          syncControls();
+          refreshStyles();
+          renderLegend();
+        });
+        colorMode.append(button);
+      }
+
+      const edgeChips = el('edge-types');
+      for (const type of edgeTypes) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.dataset.type = type;
+        chip.append(edgeSample(type), type);
+        chip.addEventListener('click', () => {
+          if (state.edgeTypes.has(type)) {
+            state.edgeTypes.delete(type);
+          } else {
+            state.edgeTypes.add(type);
+          }
+          syncControls();
+          renderGraph();
+        });
+        edgeChips.append(chip);
+      }
+      if (edgeTypes.length === 0) {
+        edgeChips.textContent = 'No interactions recorded';
+        edgeChips.className = 'empty';
+      }
+
+      el('score-field').hidden = !hasScores;
+      el('min-score').addEventListener('input', (event) => {
+        state.minScore = Number(event.target.value);
+        syncControls();
+        renderGraph();
+      });
+      el('focus-mode').addEventListener('change', (event) => {
+        state.focusMode = event.target.checked;
+        syncControls();
+        pendingFit = true;
+        autoFit = true;
+        renderGraph();
+      });
+      el('hops').addEventListener('input', (event) => {
+        state.hops = Number(event.target.value);
+        syncControls();
+        renderGraph();
+      });
+      el('cluster-mode').addEventListener('change', (event) => {
+        state.clusterMode = event.target.checked;
+        renderGraph();
+      });
+      el('timeline-mode').addEventListener('change', (event) => {
+        state.timelineMode = event.target.checked;
+        if (!state.timelineMode) {
+          stopTimeline();
+        }
+        syncControls();
+        renderGraph();
+      });
+      el('timeline-play').addEventListener('click', () => {
+        if (state.timelineRunning) {
+          stopTimeline();
+          syncControls();
+          return;
+        }
+        state.timelineMode = true;
+        if (state.timelineValue >= 1) {
+          state.timelineValue = 0;
+        }
+        startTimeline();
+        syncControls();
+      });
+      el('timeline-progress').addEventListener('input', (event) => {
+        state.timelineMode = true;
+        state.timelineValue = Number(event.target.value) / 100;
+        syncControls();
+        renderGraph();
+      });
+      el('shared-only').addEventListener('change', (event) => {
+        state.sharedOnly = event.target.checked;
+        pendingFit = true;
+        autoFit = true;
+        renderGraph();
+      });
+      el('reset-filters').addEventListener('click', resetFilters);
+      el('toggle-motion').addEventListener('click', () => {
+        state.reducedMotion = !state.reducedMotion;
+        document.body.classList.toggle('reduced-motion', state.reducedMotion);
+        syncControls();
+      });
+      el('zoom-in').addEventListener('click', () => zoomBy(1.3));
+      el('zoom-out').addEventListener('click', () => zoomBy(1 / 1.3));
+      el('zoom-fit').addEventListener('click', () => {
+        autoFit = true;
+        fitToView();
+      });
+      el('banner-clear').addEventListener('click', () => {
+        if (state.highlight) {
+          clearHighlight();
+          return;
+        }
+        state.focusMode = false;
+        syncControls();
+        pendingFit = true;
+        autoFit = true;
+        renderGraph();
+      });
+      el('export-png').addEventListener('click', exportPng);
+      el('export-svg').addEventListener('click', exportSvg);
+      el('export-json').addEventListener('click', exportJson);
+      el('export-csv').addEventListener('click', exportCsv);
+      window.addEventListener('keydown', handleKeyboard);
+      document.body.classList.toggle('reduced-motion', state.reducedMotion);
+      syncControls();
+    }
+
+    function syncControls() {
+      for (const button of el('color-mode').children) {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === state.colorMode));
+      }
+      for (const chip of el('edge-types').querySelectorAll('.chip')) {
+        chip.setAttribute('aria-pressed', String(state.edgeTypes.has(chip.dataset.type)));
+      }
+      el('min-score').value = String(state.minScore);
+      el('min-score-value').textContent = state.minScore.toFixed(2);
+      el('focus-mode').checked = state.focusMode;
+      el('hops').value = String(state.hops);
+      el('hops-value').textContent = String(state.hops);
+      el('hops-row').hidden = !state.focusMode;
+      el('cluster-mode').checked = state.clusterMode;
+      el('timeline-mode').checked = state.timelineMode;
+      el('timeline-progress').value = String(Math.round(state.timelineValue * 100));
+      el('timeline-label').textContent = timelineLabel();
+      el('timeline-play').textContent = state.timelineRunning ? 'Pause' : 'Play';
+      el('shared-only').checked = state.sharedOnly;
+      el('toggle-motion').setAttribute('aria-pressed', String(state.reducedMotion));
+      el('toggle-motion').textContent = state.reducedMotion ? 'Enable motion' : 'Reduce motion';
+      if (document.activeElement !== el('search-input')) {
+        el('search-input').value = state.search;
+      }
+    }
+
+    function resetFilters() {
+      stopTimeline();
+      Object.assign(state, {
+        ...defaults,
+        edgeTypes: new Set(defaults.edgeTypes),
+        hiddenSeeds: new Set(),
+        highlight: null
+      });
+      el('search-input').value = '';
+      syncControls();
+      if (overlay) {
+        saveHiddenSeeds();
+        liveOverlay = computeOverlay();
+        syncSeedList();
+        renderOverlayLists();
+      }
+      pendingFit = true;
+      renderGraph();
+    }
+
+    function selectionStorageKey() {
+      return `fair-hidden-profiles:${payload.file_base || mainUser}`;
+    }
+
+    function restoreHiddenSeeds() {
+      if (!overlay) {
+        return;
+      }
+      try {
+        const stored = JSON.parse(localStorage.getItem(selectionStorageKey()) || '[]');
+        if (Array.isArray(stored)) {
+          state.hiddenSeeds = new Set(stored.map(String).filter((seed) => seedSet.has(seed)));
+        }
+      } catch (error) {
+        state.hiddenSeeds = new Set();
+      }
+    }
+
+    function saveHiddenSeeds() {
+      try {
+        localStorage.setItem(selectionStorageKey(), JSON.stringify([...state.hiddenSeeds]));
+      } catch (error) {
+        state.storageUnavailable = true;
+      }
+    }
+
+    function setVisibleSeeds(visible) {
+      state.hiddenSeeds = new Set(seeds.filter((seed) => !visible.has(seed)));
+      saveHiddenSeeds();
+      liveOverlay = computeOverlay();
+      if (state.highlight && state.highlight.nodes.some((id) => !isAvailable(id))) {
+        state.highlight = null;
+      }
+      syncSeedList();
+      renderOverlayLists();
+      pendingFit = true;
+      autoFit = true;
+      renderGraph();
+    }
+
+    function visibleSeedSet() {
+      return new Set(seeds.filter((seed) => !state.hiddenSeeds.has(seed)));
+    }
+
+    function isAvailable(id) {
+      const node = nodeById.get(id);
+      if (!node) {
+        return false;
+      }
+      if (!overlay || node.sources.length === 0) {
+        return true;
+      }
+      return visibleSources(node).length > 0;
+    }
+
+    function computeOverlay() {
+      const visible = seeds.filter((seed) => !state.hiddenSeeds.has(seed));
+      const pairs = [];
+      for (let leftIndex = 0; leftIndex < visible.length; leftIndex += 1) {
+        for (let rightIndex = leftIndex + 1; rightIndex < visible.length; rightIndex += 1) {
+          const left = visible[leftIndex];
+          const right = visible[rightIndex];
+          const path = shortestPath(left, right, isAvailable);
+          const rightNeighbors = fullAdjacency.get(right) || new Set();
+          const shared = [...(fullAdjacency.get(left) || [])]
+            .filter((id) => rightNeighbors.has(id) && isAvailable(id))
+            .sort();
+          pairs.push({
+            left,
+            right,
+            path,
+            has_connection: path.length > 1,
+            is_direct: path.length === 2,
+            path_length: Math.max(0, path.length - 1),
+            shared_neighbors: shared,
+            shared_count: shared.length
+          });
+        }
+      }
+      const bridges = sourceNodes
+        .map((node) => ({node, sources: visibleSources(node)}))
+        .filter((entry) => entry.sources.length >= 2)
+        .map((entry) => ({
+          id: entry.node.id,
+          sources: entry.sources,
+          is_seed: entry.node.is_seed,
+          degree: (fullAdjacency.get(entry.node.id) || new Set()).size
+        }))
+        .sort((left, right) => (right.sources.length - left.sources.length) || (right.degree - left.degree) || left.id.localeCompare(right.id));
+      return {seeds: visible, pairs, bridges};
+    }
+
+    function buildOverlayPanel() {
+      if (!overlay) {
+        return;
+      }
+      el('panel-overlay').hidden = false;
+      const counts = overlay.seed_node_counts || {};
+
+      const seedList = el('seed-list');
+      seedList.replaceChildren();
+      const bulk = document.createElement('div');
+      bulk.className = 'btn-row seed-bulk';
+      const allButton = textElement('button', 'btn', 'All');
+      allButton.type = 'button';
+      allButton.addEventListener('click', () => setVisibleSeeds(new Set(seeds)));
+      const noneButton = textElement('button', 'btn', 'None');
+      noneButton.type = 'button';
+      noneButton.addEventListener('click', () => setVisibleSeeds(new Set()));
+      bulk.append(allButton, noneButton, textElement('span', 'note', 'Tick the profiles to overlay'));
+      seedList.append(bulk);
+
+      for (const seed of seeds) {
+        const row = document.createElement('label');
+        row.className = 'row seed-row';
+        row.dataset.seed = seed;
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.setAttribute('aria-label', `Overlay the network of @${seed}`);
+        checkbox.addEventListener('change', () => {
+          const visible = visibleSeedSet();
+          if (checkbox.checked) {
+            visible.add(seed);
+          } else {
+            visible.delete(seed);
+          }
+          setVisibleSeeds(visible);
+        });
+        const name = textElement('span', 'grow', `@${seed}`);
+        const accounts = Number(counts[seed]) || 0;
+        const empty = accounts <= 1 && (fullAdjacency.get(seed) || new Set()).size === 0;
+        const count = textElement('span', 'muted', empty ? 'no data yet' : `${accounts} accounts`);
+        const locate = document.createElement('button');
+        locate.type = 'button';
+        locate.className = 'row-action';
+        locate.title = `Select @${seed}`;
+        locate.setAttribute('aria-label', `Select @${seed} in the graph`);
+        locate.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+        locate.addEventListener('click', (event) => {
+          event.preventDefault();
+          if (state.hiddenSeeds.has(seed)) {
+            const visible = visibleSeedSet();
+            visible.add(seed);
+            setVisibleSeeds(visible);
+          }
+          selectNode(seed, {center: true});
+        });
+        row.append(checkbox, colorDot(seedColor.get(seed)), name, count, locate);
+        seedList.append(row);
+      }
+      syncSeedList();
+      renderOverlayLists();
+    }
+
+    function syncSeedList() {
+      if (!overlay) {
+        return;
+      }
+      for (const row of el('seed-list').querySelectorAll('.seed-row')) {
+        const visible = !state.hiddenSeeds.has(row.dataset.seed);
+        row.querySelector('input').checked = visible;
+        row.classList.toggle('is-off', !visible);
+      }
+      el('seed-count').textContent = `${seeds.length - state.hiddenSeeds.size}/${seeds.length}`;
+    }
+
+    function renderOverlayLists() {
+      if (!overlay) {
+        return;
+      }
+      const pairList = el('pair-list');
+      pairList.replaceChildren();
+      const sortedPairs = [...liveOverlay.pairs].sort((left, right) => {
+        if (left.has_connection !== right.has_connection) {
+          return left.has_connection ? -1 : 1;
+        }
+        if (left.path_length !== right.path_length) {
+          return left.path_length - right.path_length;
+        }
+        return right.shared_neighbors.length - left.shared_neighbors.length;
+      });
+      for (const pair of sortedPairs) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'row';
+        row.dataset.pair = pairKey(pair.left, pair.right);
+        const dots = document.createElement('span');
+        dots.className = 'dots';
+        dots.append(colorDot(seedColor.get(pair.left)), colorDot(seedColor.get(pair.right)));
+        const name = textElement('span', 'grow', `@${pair.left} ↔ @${pair.right}`);
+        name.title = name.textContent;
+        const status = document.createElement('span');
+        status.className = 'pill';
+        if (pair.is_direct) {
+          status.classList.add('direct');
+          status.textContent = 'direct';
+        } else if (pair.has_connection) {
+          status.classList.add('yes');
+          status.textContent = `${pair.path_length} hops`;
+        } else {
+          status.textContent = 'no path';
+        }
+        const shared = textElement('span', 'muted', `${pair.shared_neighbors.length} shared`);
+        row.append(dots, name, status, shared);
+        row.addEventListener('click', () => highlightPair(pair));
+        pairList.append(row);
+      }
+      if (liveOverlay.seeds.length < 2) {
+        pairList.append(textElement('div', 'empty', 'Tick at least two profiles to compare them.'));
+      }
+
+      const bridges = liveOverlay.bridges.filter((bridge) => !bridge.is_seed);
+      const seedBridges = liveOverlay.bridges.filter((bridge) => bridge.is_seed);
+      el('bridge-count').textContent = String(bridges.length);
+      const bridgeList = el('bridge-list');
+      bridgeList.replaceChildren();
+      for (const bridge of [...seedBridges, ...bridges]) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'row';
+        row.dataset.node = bridge.id;
+        const dots = document.createElement('span');
+        dots.className = 'dots';
+        for (const source of bridge.sources) {
+          dots.append(colorDot(seedColor.get(source)));
+        }
+        const name = textElement('span', 'grow', bridge.is_seed ? `@${bridge.id} (profile)` : `@${bridge.id}`);
+        name.title = `In the networks of ${bridge.sources.map((source) => `@${source}`).join(', ')}`;
+        row.append(dots, name, textElement('span', 'muted', `${bridge.sources.length} profiles`));
+        row.addEventListener('click', () => highlightNode(bridge.id));
+        bridgeList.append(row);
+      }
+      if (liveOverlay.bridges.length === 0 && liveOverlay.seeds.length >= 2) {
+        bridgeList.append(textElement('div', 'empty', 'No account appears in more than one of the selected networks yet. Try analyzing with a larger --depth or --posts.'));
+      }
+      syncOverlayPanel();
+    }
+
+    function syncOverlayPanel() {
+      if (!overlay) {
+        return;
+      }
+      const highlight = state.highlight;
+      for (const row of el('pair-list').children) {
+        row.classList.toggle('active', Boolean(highlight && highlight.kind === 'pair' && highlight.id === row.dataset.pair));
+      }
+      for (const row of el('bridge-list').children) {
+        row.classList.toggle('active', row.dataset.node === state.selectedId);
+      }
+    }
+
+    function setupStage() {
+      svg = d3.select(graphRoot).append('svg')
+        .attr('role', 'img')
+        .attr('aria-label', 'Interactive interaction graph');
+      const defs = svg.append('defs');
+      for (const [id, color] of [['arrow', EDGE_STROKE], ['arrow-strong', EMPHASIS_STROKE]]) {
+        defs.append('marker')
+          .attr('id', id)
+          .attr('viewBox', '0 0 10 10')
+          .attr('refX', 9.5)
+          .attr('refY', 5)
+          .attr('markerWidth', 7)
+          .attr('markerHeight', 7)
+          .attr('markerUnits', 'userSpaceOnUse')
+          .attr('orient', 'auto')
+          .append('path')
+          .attr('d', 'M0.5,1 L9.5,5 L0.5,9 Q2.5,5 0.5,1 z')
+          .style('fill', color);
+      }
+      viewport = svg.append('g');
+      linkLayer = viewport.append('g').attr('class', 'links');
+      nodeLayer = viewport.append('g').attr('class', 'nodes');
+      zoomBehavior = d3.zoom().scaleExtent([0.05, 6]).on('zoom', (event) => {
+        viewport.attr('transform', event.transform);
+        if (event.sourceEvent) {
+          autoFit = false;
+        }
+        const previous = state.zoomK;
+        state.zoomK = event.transform.k;
+        if ((previous < 1.2) !== (state.zoomK < 1.2)) {
+          refreshLabels();
+        }
+      });
+      svg.call(zoomBehavior).on('dblclick.zoom', null);
+      svg.on('click', (event) => {
+        if (event.target === svg.node()) {
+          clearHighlight();
+        }
+      });
+
+      simulation = d3.forceSimulation()
+        .force('link', d3.forceLink().id((node) => node.id).distance(linkDistance).strength(linkStrength))
+        .force('charge', d3.forceManyBody().strength((node) => (node.is_seed ? -900 : -260)).distanceMax(700))
+        .force('collide', d3.forceCollide().radius((node) => nodeRadius(node) + 5))
+        .force('x', d3.forceX().x((node) => anchorFor(node).x).strength(overlay ? 0.07 : 0.03))
+        .force('y', d3.forceY().y((node) => anchorFor(node).y).strength(overlay ? 0.07 : 0.03))
+        .on('tick', ticked)
+        .on('end', () => {
+          if (autoFit && !state.highlight) {
+            fitToView(rendered.nodes, true);
+          }
+        });
+      simulation.stop();
+
+      new ResizeObserver(() => {
+        if (autoFit) {
+          pendingFit = true;
+        }
+        updateAnchors();
+        simulation.force('x').x((node) => anchorFor(node).x);
+        simulation.force('y').y((node) => anchorFor(node).y);
+        simulation.alpha(Math.max(simulation.alpha(), 0.15)).restart();
+      }).observe(graphRoot);
+    }
+
+    function updateAnchors() {
+      const width = graphRoot.clientWidth || 800;
+      const height = graphRoot.clientHeight || 600;
+      const center = {x: width / 2, y: height / 2};
+      anchors = new Map();
+      anchors.set('__center__', center);
+      const visibleSeeds = seeds.filter((seed) => !state.hiddenSeeds.has(seed));
+      if (!overlay || visibleSeeds.length < 2) {
+        for (const seed of seeds) {
+          anchors.set(seed, center);
+        }
+        return;
+      }
+      const radius = Math.min(width, height) * 0.34;
+      visibleSeeds.forEach((seed, index) => {
+        const angle = (-Math.PI / 2) + ((index / visibleSeeds.length) * Math.PI * 2);
+        anchors.set(seed, {x: center.x + (Math.cos(angle) * radius), y: center.y + (Math.sin(angle) * radius)});
+      });
+    }
+
+    function anchorFor(node) {
+      if (node.anchor) {
+        return node.anchor;
+      }
+      return anchors.get('__center__') || {x: 0, y: 0};
+    }
+
+    function computeNodeAnchors(nodes) {
+      for (const node of nodes) {
+        const sources = visibleSources(node);
+        const points = sources.map((source) => anchors.get(source)).filter(Boolean);
+        if (node.is_seed && anchors.has(node.id) && !state.hiddenSeeds.has(node.id)) {
+          node.anchor = anchors.get(node.id);
+          continue;
+        }
+        if (points.length === 0) {
+          node.anchor = anchors.get('__center__');
+          continue;
+        }
+        node.anchor = {
+          x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+          y: points.reduce((sum, point) => sum + point.y, 0) / points.length
+        };
+      }
+    }
+
+    function visibleSources(node) {
+      if (!node.sources) {
+        return [];
+      }
+      return node.sources.filter((source) => !state.hiddenSeeds.has(source));
+    }
+
+    function buildRenderData() {
+      const pinned = new Set(state.highlight ? state.highlight.nodes : []);
+      if (state.selectedId) {
+        pinned.add(state.selectedId);
+      }
+
+      let nodes = sourceNodes.filter((node) => {
+        if (pinned.has(node.id)) {
+          return true;
+        }
+        if (overlay) {
+          const sources = visibleSources(node);
+          if (node.sources.length > 0 && sources.length === 0) {
+            return false;
+          }
+          if (state.sharedOnly && !node.is_seed && sources.length < 2) {
+            return false;
+          }
+        }
+        if (!node.is_seed && node.suspicious_score < state.minScore) {
+          return false;
+        }
+        return true;
+      });
+      let nodeIds = new Set(nodes.map((node) => node.id));
+
+      let links = sourceLinks.filter((link) => {
+        if (!nodeIds.has(link.source) || !nodeIds.has(link.target)) {
+          return false;
+        }
+        if (!state.edgeTypes.has(link.type)) {
+          return false;
+        }
+        if (state.timelineMode && link.position > state.timelineValue) {
+          return false;
+        }
+        return true;
+      });
+
+      const connected = new Set();
+      for (const link of links) {
+        connected.add(link.source);
+        connected.add(link.target);
+      }
+      nodes = nodes.filter((node) => {
+        if (connected.has(node.id) || pinned.has(node.id)) {
+          return true;
+        }
+        if (node.is_seed && !state.hiddenSeeds.has(node.id)) {
+          return true;
+        }
+        return state.sharedOnly && visibleSources(node).length >= 2;
+      });
+
+      if (state.search !== '') {
+        const keep = new Set(pinned);
+        for (const node of nodes) {
+          if (!matchesSearch(node)) {
+            continue;
+          }
+          keep.add(node.id);
+          for (const neighbor of fullAdjacency.get(node.id) || []) {
+            keep.add(neighbor);
+          }
+        }
+        nodes = nodes.filter((node) => keep.has(node.id));
+      }
+
+      nodeIds = new Set(nodes.map((node) => node.id));
+      links = links.filter((link) => nodeIds.has(link.source) && nodeIds.has(link.target));
+
+      if (state.focusMode && state.selectedId && nodeIds.has(state.selectedId)) {
+        const neighborhood = collectNeighborhood(state.selectedId, links, state.hops);
+        for (const id of pinned) {
+          neighborhood.add(id);
+        }
+        nodes = nodes.filter((node) => neighborhood.has(node.id));
+        nodeIds = new Set(nodes.map((node) => node.id));
+        links = links.filter((link) => nodeIds.has(link.source) && nodeIds.has(link.target));
+      }
+
+      const result = state.clusterMode ? collapseClusters(nodes, links, pinned) : {nodes, links};
+      return {
+        nodes: result.nodes,
+        links: result.links.map((link) => ({...link}))
+      };
+    }
+
+    function collapseClusters(nodes, links, pinned) {
+      const components = findComponents(nodes.map((node) => node.id), links);
+      const componentOf = new Map();
+      const collapsed = new Set();
+      for (const component of components) {
+        for (const id of component.members) {
+          componentOf.set(id, component.id);
+        }
+        const keepOpen = component.members.some((id) => seedSet.has(id) || pinned.has(id));
+        if (component.members.length >= 3 && !keepOpen) {
+          collapsed.add(component.id);
+        }
+      }
+      const nextNodes = nodes.filter((node) => !collapsed.has(componentOf.get(node.id)));
+      const clusterIdOf = new Map();
+      for (const component of components) {
+        if (!collapsed.has(component.id)) {
+          continue;
+        }
+        const id = `cluster:${component.members.slice().sort()[0]}`;
+        clusterIdOf.set(component.id, id);
+        if (!clusterNodes.has(id)) {
+          clusterNodes.set(id, {id, synthetic: true, sources: [], is_seed: false, full_name: ''});
+        }
+        const cluster = clusterNodes.get(id);
+        const members = component.members.map((member) => nodeById.get(member)).filter(Boolean);
+        cluster.member_count = members.length;
+        cluster.size = Math.min(26, 8 + (Math.sqrt(members.length) * 3));
+        cluster.suspicious_score = Math.max(0, ...members.map((member) => member.suspicious_score));
+        cluster.sources = [...new Set(members.flatMap((member) => member.sources))];
+        cluster.followers = 0;
+        cluster.following = 0;
+        cluster.interaction_type = 'none';
+        nextNodes.push(cluster);
+      }
+      const merged = new Map();
+      for (const link of links) {
+        const source = clusterIdOf.get(componentOf.get(link.source)) || link.source;
+        const target = clusterIdOf.get(componentOf.get(link.target)) || link.target;
+        if (source === target) {
+          continue;
+        }
+        const key = `${source}\u0000${target}`;
+        if (!merged.has(key)) {
+          merged.set(key, {...link, key, pair: pairKey(source, target), source, target, width: 0, interaction_count: 0});
+        }
+        const entry = merged.get(key);
+        entry.width = Math.min(8, entry.width + link.width);
+        entry.interaction_count += link.interaction_count;
+      }
+      return {nodes: nextNodes, links: [...merged.values()]};
+    }
+
+    function renderGraph() {
+      const data = buildRenderData();
+      const adjacency = new Map(data.nodes.map((node) => [node.id, new Set()]));
+      for (const link of data.links) {
+        adjacency.get(link.source).add(link.target);
+        adjacency.get(link.target).add(link.source);
+      }
+      rendered = {nodes: data.nodes, links: data.links, adjacency};
+
+      updateAnchors();
+      computeNodeAnchors(data.nodes);
+      for (const node of data.nodes) {
+        if (node.x === undefined) {
+          const anchor = anchorFor(node);
+          node.x = anchor.x + ((Math.random() - 0.5) * 60);
+          node.y = anchor.y + ((Math.random() - 0.5) * 60);
+        }
+      }
+
+      linkSelection = linkLayer.selectAll('line')
+        .data(data.links, (link) => link.key)
+        .join('line')
+        .attr('stroke-dasharray', (link) => edgeDash(link.type))
+        .attr('stroke-linecap', 'round')
+        .attr('marker-end', 'url(#arrow)')
+        .on('mouseenter', (event, link) => showLinkTooltip(event, link))
+        .on('mousemove', moveTooltip)
+        .on('mouseleave', hideTooltip);
+
+      nodeSelection = nodeLayer.selectAll('g.node')
+        .data(data.nodes, (node) => node.id)
+        .join((enter) => {
+          const group = enter.append('g').attr('class', 'node').attr('tabindex', 0);
+          group.append('g').attr('class', 'rings');
+          group.append('circle').attr('class', 'core');
+          group.append('text').attr('class', 'badge-mark')
+            .attr('text-anchor', 'middle')
+            .attr('dy', 3.5);
+          group.append('text').attr('class', 'node-label').attr('text-anchor', 'middle');
+          return group;
+        })
+        .on('click', (event, node) => {
+          event.stopPropagation();
+          onNodeClick(node);
+        })
+        .on('dblclick', (event, node) => {
+          event.stopPropagation();
+          if (node.synthetic) {
+            return;
+          }
+          selectNode(node.id, {center: true, focus: true});
+        })
+        .on('keydown', (event, node) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onNodeClick(node);
+          }
+        })
+        .on('mouseenter', (event, node) => {
+          state.hoverId = node.id;
+          refreshStyles();
+          showNodeTooltip(event, node);
+        })
+        .on('mousemove', moveTooltip)
+        .on('mouseleave', () => {
+          state.hoverId = null;
+          refreshStyles();
+          hideTooltip();
+        })
+        .call(d3.drag()
+          .on('start', (event) => {
+            if (!event.active) {
+              simulation.alphaTarget(0.25).restart();
+            }
+            event.subject.fx = event.subject.x;
+            event.subject.fy = event.subject.y;
+          })
+          .on('drag', (event) => {
+            event.subject.fx = event.x;
+            event.subject.fy = event.y;
+          })
+          .on('end', (event) => {
+            if (!event.active) {
+              simulation.alphaTarget(0);
+            }
+            event.subject.fx = null;
+            event.subject.fy = null;
+          }));
+
+      drawNodeShapes();
+      simulation.nodes(data.nodes);
+      simulation.force('link').links(data.links);
+      simulation.alpha(pendingFit ? 1 : 0.35).restart();
+      if (state.reducedMotion) {
+        simulation.stop();
+        for (let index = 0; index < 220; index += 1) {
+          simulation.tick();
+        }
+        ticked();
+      }
+
+      refreshStyles();
+      renderStats();
+      renderLegend();
+      renderInspector();
+      syncOverlayPanel();
+      updateBanner();
+
+      if (data.nodes.length === 0) {
+        showMessage('No accounts match the current filters.', true);
+      } else if (sourceLinks.length === 0) {
+        showMessage('No interactions were fetched for this profile yet. Try a larger --posts value.');
+      } else {
+        hideMessage();
+      }
+    }
+
+    function drawNodeShapes() {
+      const arc = d3.arc();
+      nodeSelection.select('circle.core').attr('r', nodeRadius);
+      nodeSelection.select('text.node-label')
+        .attr('y', (node) => nodeRadius(node) + (node.is_seed ? 17 : 12))
+        .classed('seed', (node) => node.is_seed)
+        .text((node) => (node.synthetic ? `${node.member_count} accounts` : node.id));
+      nodeSelection.select('text.badge-mark')
+        .text((node) => (hasScores && !node.synthetic && node.suspicious_score >= riskThreshold ? '!' : ''));
+      nodeSelection.select('g.rings').each(function (node) {
+        const ring = d3.select(this);
+        const sources = overlay ? visibleSources(node) : [];
+        const radius = nodeRadius(node);
+        let segments = [];
+        if (node.is_seed) {
+          segments = [{color: seedColor.get(node.id) || EMPHASIS_STROKE, start: 0, end: Math.PI * 2, inner: radius + 3, outer: radius + 6}];
+        }
+        if (!node.is_seed && sources.length >= 2) {
+          const step = (Math.PI * 2) / sources.length;
+          segments = sources.map((source, index) => ({
+            color: seedColor.get(source),
+            start: index * step,
+            end: (index + 1) * step,
+            inner: radius + 2,
+            outer: radius + 5
+          }));
+        }
+        ring.selectAll('path')
+          .data(segments)
+          .join('path')
+          .style('fill', (segment) => segment.color)
+          .attr('d', (segment) => arc({
+            innerRadius: segment.inner,
+            outerRadius: segment.outer,
+            startAngle: segment.start,
+            endAngle: segment.end,
+            padAngle: segments.length > 1 ? 0.12 : 0
+          }));
+      });
+    }
+
+    function ticked() {
+      if (!linkSelection || !nodeSelection) {
+        return;
+      }
+      linkSelection.each(function (link) {
+        const dx = link.target.x - link.source.x;
+        const dy = link.target.y - link.source.y;
+        const length = Math.hypot(dx, dy) || 1;
+        const offset = nodeRadius(link.target) + ringWidth(link.target) + 2;
+        this.setAttribute('x1', link.source.x);
+        this.setAttribute('y1', link.source.y);
+        this.setAttribute('x2', link.target.x - ((dx / length) * offset));
+        this.setAttribute('y2', link.target.y - ((dy / length) * offset));
+      });
+      nodeSelection.attr('transform', (node) => `translate(${node.x},${node.y})`);
+      if (pendingFit && simulation.alpha() < 0.5) {
+        pendingFit = false;
+        fitToView(rendered.nodes, false);
+      }
+    }
+
+    function refreshStyles() {
+      if (!nodeSelection || !linkSelection) {
+        return;
+      }
+      const emphasis = emphasisSets();
+      nodeSelection.select('circle.core')
+        .style('fill', nodeFill)
+        .style('stroke', (node) => {
+          if (node.id === state.selectedId) {
+            return EMPHASIS_STROKE;
+          }
+          return 'var(--surface)';
+        })
+        .attr('stroke-width', (node) => (node.id === state.selectedId ? 2.5 : 1.5));
+      nodeSelection.attr('opacity', (node) => {
+        if (!emphasis) {
+          return 1;
+        }
+        return emphasis.nodes.has(node.id) ? 1 : 0.14;
+      });
+      linkSelection
+        .style('stroke', (link) => {
+          if (emphasis && emphasis.links.has(link.pair)) {
+            return EMPHASIS_STROKE;
+          }
+          return EDGE_STROKE;
+        })
+        .attr('stroke-width', (link) => {
+          const base = Math.max(1, Math.min(5, link.width));
+          if (emphasis && emphasis.links.has(link.pair)) {
+            return base + 1.5;
+          }
+          return base;
+        })
+        .attr('stroke-opacity', (link) => {
+          if (!emphasis) {
+            return 0.75;
+          }
+          return emphasis.links.has(link.pair) ? 0.9 : 0.06;
+        })
+        .attr('marker-end', (link) => {
+          if (!emphasis) {
+            return 'url(#arrow)';
+          }
+          if (!emphasis.links.has(link.pair)) {
+            return null;
+          }
+          return 'url(#arrow-strong)';
+        });
+      refreshLabels(emphasis);
+    }
+
+    function emphasisSets() {
+      if (state.highlight) {
+        return {nodes: new Set(state.highlight.nodes), links: new Set(state.highlight.links)};
+      }
+      const focusId = state.hoverId;
+      if (!focusId || !rendered.adjacency.has(focusId)) {
+        return null;
+      }
+      const nodes = new Set([focusId, ...rendered.adjacency.get(focusId)]);
+      const links = new Set([...rendered.adjacency.get(focusId)].map((neighbor) => pairKey(focusId, neighbor)));
+      return {nodes, links};
+    }
+
+    function refreshLabels(emphasis) {
+      if (!nodeSelection) {
+        return;
+      }
+      const active = emphasis === undefined ? emphasisSets() : emphasis;
+      nodeSelection.select('text.node-label').style('display', (node) => {
+        if (node.is_seed || node.id === state.selectedId || node.synthetic) {
+          return null;
+        }
+        if (active && active.nodes.has(node.id)) {
+          return null;
+        }
+        if (overlay && visibleSources(node).length >= 2) {
+          return null;
+        }
+        if (state.zoomK >= 1.2 || nodeRadius(node) >= 10) {
+          return null;
+        }
+        return 'none';
+      });
+    }
+
+    function nodeFill(node) {
+      if (node.synthetic) {
+        return NEUTRAL_FILL;
+      }
+      if (state.colorMode === 'risk') {
+        return riskColor(node.suspicious_score);
+      }
+      if (state.colorMode === 'interaction') {
+        if (node.is_seed) {
+          return SHARED_FILL;
+        }
+        return INTERACTION_COLORS[node.interaction_type] || NEUTRAL_FILL;
+      }
+      if (node.is_seed) {
+        return seedColor.get(node.id);
+      }
+      const sources = visibleSources(node);
+      if (sources.length >= 2) {
+        return SHARED_FILL;
+      }
+      if (sources.length === 1) {
+        return seedColor.get(sources[0]);
+      }
+      return NEUTRAL_FILL;
+    }
+
+    function nodeRadius(node) {
+      if (node.is_seed) {
+        return 15;
+      }
+      if (node.synthetic) {
+        return node.size;
+      }
+      const shared = overlay && visibleSources(node).length >= 2 ? 2 : 0;
+      return Math.max(4, Math.min(13, node.size)) + shared;
+    }
+
+    function ringWidth(node) {
+      if (node.is_seed) {
+        return 6;
+      }
+      if (overlay && visibleSources(node).length >= 2) {
+        return 5;
+      }
+      return 0;
+    }
+
+    function linkDistance(link) {
+      const seedLink = link.source.is_seed || link.target.is_seed;
+      return seedLink ? 70 : 50;
+    }
+
+    function linkStrength(link) {
+      const sourceDegree = rendered.adjacency.get(link.source.id)?.size || 1;
+      const targetDegree = rendered.adjacency.get(link.target.id)?.size || 1;
+      return 0.7 / Math.min(sourceDegree, targetDegree);
+    }
+
+    function onNodeClick(node) {
+      if (node.synthetic) {
+        state.clusterMode = false;
+        syncControls();
+        renderGraph();
+        return;
+      }
+      if (state.highlight && !state.highlight.nodes.includes(node.id)) {
+        state.highlight = null;
+      }
+      selectNode(node.id, {});
+    }
+
+    function selectNode(id, options) {
+      if (!nodeById.has(id)) {
+        return;
+      }
+      const changed = state.selectedId !== id;
+      state.selectedId = id;
+      if (options.focus) {
+        state.focusMode = true;
+        syncControls();
+      }
+      if (state.focusMode || options.focus || !rendered.adjacency.has(id)) {
+        if (changed || options.focus) {
+          pendingFit = Boolean(options.center);
+        }
+        renderGraph();
+      } else {
+        refreshStyles();
+        renderInspector();
+        syncOverlayPanel();
+      }
+      if (options.center && !pendingFit) {
+        centerOn(id);
+      }
+    }
+
+    function highlightPair(pair) {
+      const nodes = new Set([pair.left, pair.right]);
+      const links = new Set();
+      const path = pair.path || [];
+      for (let index = 0; index < path.length; index += 1) {
+        nodes.add(path[index]);
+        if (index > 0) {
+          links.add(pairKey(path[index - 1], path[index]));
+        }
+      }
+      for (const shared of pair.shared_neighbors || []) {
+        nodes.add(shared);
+        links.add(pairKey(pair.left, shared));
+        links.add(pairKey(pair.right, shared));
+      }
+      let text = `@${pair.left} ↔ @${pair.right}: no path found`;
+      if (path.length > 1) {
+        text = `Path: ${path.map((id) => `@${id}`).join(' → ')}`;
+      }
+      if ((pair.shared_neighbors || []).length > 0) {
+        text += ` · ${pair.shared_neighbors.length} shared`;
+      }
+      setHighlight({kind: 'pair', id: pairKey(pair.left, pair.right), nodes: [...nodes], links: [...links], text});
+    }
+
+    function highlightPathBetween(fromId, toId) {
+      const path = shortestPath(fromId, toId, isAvailable);
+      if (path.length === 0) {
+        setHighlight({kind: 'path', id: `${fromId}>${toId}`, nodes: [fromId, toId], links: [], text: `No path between @${fromId} and @${toId}`});
+        return;
+      }
+      const links = [];
+      for (let index = 1; index < path.length; index += 1) {
+        links.push(pairKey(path[index - 1], path[index]));
+      }
+      setHighlight({kind: 'path', id: `${fromId}>${toId}`, nodes: path, links, text: `Path: ${path.map((id) => `@${id}`).join(' → ')}`});
+    }
+
+    function highlightNode(id) {
+      const neighbors = [...(fullAdjacency.get(id) || [])].filter(isAvailable);
+      const node = nodeById.get(id);
+      const sources = node ? visibleSources(node) : [];
+      const text = `@${id} appears in the networks of ${sources.map((source) => `@${source}`).join(', ')}`;
+      state.selectedId = id;
+      setHighlight({
+        kind: 'node',
+        id,
+        nodes: [id, ...neighbors],
+        links: neighbors.map((neighbor) => pairKey(id, neighbor)),
+        text
+      });
+    }
+
+    function setHighlight(highlight) {
+      state.highlight = highlight;
+      renderGraph();
+      window.setTimeout(() => {
+        const ids = new Set(highlight.nodes);
+        fitToView(rendered.nodes.filter((node) => ids.has(node.id)), true);
+      }, state.reducedMotion ? 0 : 350);
+    }
+
+    function clearHighlight() {
+      if (!state.highlight) {
+        return;
+      }
+      state.highlight = null;
+      renderGraph();
+    }
+
+    function updateBanner() {
+      const banner = el('banner');
+      if (state.highlight) {
+        el('banner-tag').textContent = state.highlight.kind === 'node' ? 'Shared' : 'Path';
+        el('banner-text').textContent = state.highlight.text;
+        banner.hidden = false;
+        return;
+      }
+      if (state.focusMode && state.selectedId) {
+        el('banner-tag').textContent = 'Focus';
+        el('banner-text').textContent = `@${state.selectedId} · ${state.hops} hop${state.hops > 1 ? 's' : ''}`;
+        banner.hidden = false;
+        return;
+      }
+      banner.hidden = true;
+    }
+
+    function renderInspector() {
+      const root = el('inspector');
+      root.replaceChildren();
+      const node = state.selectedId ? nodeById.get(state.selectedId) : null;
+      if (!node) {
+        root.append(textElement('div', 'empty', 'Click an account in the graph to inspect it.'));
+        return;
+      }
+
+      const head = document.createElement('div');
+      head.className = 'inspector-head';
+      const kind = nodeKind(node);
+      const kindTag = textElement('span', 'tag', kind.label);
+      kindTag.style.color = kind.color;
+      head.append(kindTag);
+      const name = document.createElement('div');
+      name.className = 'inspector-name';
+      const link = document.createElement('a');
+      link.href = `https://www.instagram.com/${encodeURIComponent(node.id)}/`;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = `@${node.id} ↗`;
+      link.title = 'Open on Instagram';
+      name.append(link);
+      head.append(name);
+      if (node.full_name && node.full_name.toLowerCase() !== node.id.toLowerCase()) {
+        head.append(textElement('div', 'inspector-full', node.full_name));
+      }
+      root.append(head);
+
+      const badges = document.createElement('div');
+      badges.className = 'badges';
+      if (overlay) {
+        for (const source of node.sources) {
+          if (source !== node.id) {
+            badges.append(badge(`in @${source}`, seedColor.get(source)));
+          }
+        }
+      }
+      if (hasScores) {
+        const level = severityOf(node.suspicious_score);
+        const risk = document.createElement('span');
+        risk.className = `badge badge-severity-${level.id}`;
+        risk.append(colorDot(severityColor(level)), `${level.label} risk`);
+        if (level.id !== 'informative') {
+          badges.append(risk);
+        }
+      }
+      if (badges.childElementCount > 0) {
+        root.append(badges);
+      }
+
+      const neighbors = [...(fullAdjacency.get(node.id) || [])];
+      const metrics = document.createElement('div');
+      metrics.className = 'metrics';
+      metrics.append(metric('Followers', formatNumber(node.followers)));
+      metrics.append(metric('Following', formatNumber(node.following)));
+      metrics.append(metric('Connections', String(neighbors.length)));
+      if (hasScores) {
+        metrics.append(metric('Risk score', node.suspicious_score.toFixed(2)));
+      } else {
+        metrics.append(metric('Direction', node.interaction_type));
+      }
+      root.append(metrics);
+
+      const actions = document.createElement('div');
+      actions.className = 'btn-row';
+      const focusButton = document.createElement('button');
+      focusButton.type = 'button';
+      focusButton.className = 'btn';
+      focusButton.textContent = state.focusMode ? 'Show everything' : 'Focus here';
+      focusButton.addEventListener('click', () => {
+        state.focusMode = !state.focusMode;
+        syncControls();
+        pendingFit = true;
+        autoFit = true;
+        renderGraph();
+      });
+      actions.append(focusButton);
+      if (overlay) {
+        for (const seed of seeds) {
+          if (seed === node.id || state.hiddenSeeds.has(seed)) {
+            continue;
+          }
+          const pathButton = document.createElement('button');
+          pathButton.type = 'button';
+          pathButton.className = 'btn';
+          pathButton.append(colorDot(seedColor.get(seed)), `Path to @${seed}`);
+          pathButton.addEventListener('click', () => highlightPathBetween(node.id, seed));
+          actions.append(pathButton);
+        }
+      }
+      root.append(actions);
+
+      if (neighbors.length > 0) {
+        root.append(textElement('div', 'subhead', 'Interacts with'));
+        const list = document.createElement('div');
+        list.className = 'list scroll';
+        const linksByNeighbor = new Map();
+        for (const item of sourceLinks) {
+          if (item.source === node.id || item.target === node.id) {
+            const other = item.source === node.id ? item.target : item.source;
+            const entry = linksByNeighbor.get(other) || {count: 0, types: new Set(), outgoing: false, incoming: false};
+            entry.count += item.interaction_count;
+            entry.types.add(item.type);
+            entry.outgoing = entry.outgoing || item.source === node.id;
+            entry.incoming = entry.incoming || item.target === node.id;
+            linksByNeighbor.set(other, entry);
+          }
+        }
+        const ordered = [...linksByNeighbor.entries()].sort((left, right) => right[1].count - left[1].count);
+        for (const [neighborId, entry] of ordered.slice(0, 40)) {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'row';
+          const neighbor = nodeById.get(neighborId);
+          row.append(colorDot(neighbor ? nodeFill(neighbor) : NEUTRAL_FILL));
+          row.append(textElement('span', 'grow', `@${neighborId}`));
+          let direction = '→';
+          if (entry.incoming && entry.outgoing) {
+            direction = '↔';
+          } else if (entry.incoming) {
+            direction = '←';
+          }
+          row.append(textElement('span', 'muted', `${direction} ${[...entry.types].join(', ')} · ${entry.count}`));
+          row.addEventListener('click', () => selectNode(neighborId, {center: true}));
+          list.append(row);
+        }
+        root.append(list);
+      }
+
+      if (node.cache_source || node.profile_cached_at) {
+        root.append(textElement('div', 'note', `Data: ${node.cache_source || 'cache'}${node.profile_cached_at ? `, fetched ${formatDate(node.profile_cached_at)}` : ''}`));
+      }
+    }
+
+    function renderLegend() {
+      const legend = el('legend');
+      legend.replaceChildren();
+      legend.append(textElement('div', 'tag legend-title', 'Nodes'));
+      if (state.colorMode === 'profile') {
+        for (const seed of seeds) {
+          if (!state.hiddenSeeds.has(seed)) {
+            legend.append(legendRow(colorDot(seedColor.get(seed)), `@${seed}'s network`));
+          }
+        }
+        legend.append(legendRow(colorDot(SHARED_FILL), 'Shared by 2+ profiles (ring = which)'));
+      }
+      if (state.colorMode === 'risk') {
+        for (const level of SEVERITY_LEVELS) {
+          legend.append(legendRow(colorDot(severityColor(level)), `${level.label} · ≥ ${level.min.toFixed(1)}`));
+        }
+        legend.append(legendRow(null, `"!" marks a score ≥ ${riskThreshold.toFixed(2)}`));
+      }
+      if (state.colorMode === 'interaction') {
+        for (const [type, color] of Object.entries(INTERACTION_COLORS)) {
+          legend.append(legendRow(colorDot(color), type));
+        }
+      }
+      if (edgeTypes.length > 0) {
+        legend.append(textElement('div', 'tag legend-title', 'Interactions'));
+        for (const type of edgeTypes) {
+          legend.append(legendRow(edgeSample(type), type));
+        }
+      }
+    }
+
+    function showNodeTooltip(event, node) {
+      tooltip.replaceChildren();
+      const kind = nodeKind(node);
+      const kindTag = textElement('span', 'tag', kind.label);
+      kindTag.style.color = kind.color;
+      tooltip.append(kindTag);
+      if (node.synthetic) {
+        tooltip.append(textElement('strong', '', `${node.member_count} collapsed accounts`));
+        tooltip.append(textElement('div', 'muted', 'Click to expand clusters'));
+      } else {
+        tooltip.append(textElement('strong', '', `@${node.id}`));
+        if (node.full_name) {
+          tooltip.append(textElement('div', 'muted', node.full_name));
+        }
+        tooltip.append(textElement('div', '', `${formatNumber(node.followers)} followers · ${formatNumber(node.following)} following`));
+        if (hasScores) {
+          tooltip.append(textElement('div', '', `${severityOf(node.suspicious_score).label} risk · ${node.suspicious_score.toFixed(2)}`));
+        }
+        if (overlay && node.sources.length > 0) {
+          tooltip.append(textElement('div', 'muted', `In: ${node.sources.map((source) => `@${source}`).join(', ')}`));
+        }
+      }
+      tooltip.style.opacity = '1';
+      moveTooltip(event);
+    }
+
+    function showLinkTooltip(event, link) {
+      tooltip.replaceChildren();
+      tooltip.append(textElement('span', 'tag', link.type));
+      const source = link.source.id || link.source;
+      const target = link.target.id || link.target;
+      tooltip.append(textElement('strong', '', `@${source} → @${target}`));
+      tooltip.append(textElement('div', '', `${link.type} · ${link.interaction_count} interaction${link.interaction_count === 1 ? '' : 's'}`));
+      if (link.last_interaction) {
+        tooltip.append(textElement('div', 'muted', `Last: ${formatDate(link.last_interaction)}`));
+      }
+      tooltip.style.opacity = '1';
+      moveTooltip(event);
+    }
+
+    function moveTooltip(event) {
+      const width = tooltip.offsetWidth;
+      const height = tooltip.offsetHeight;
+      let left = event.clientX + 14;
+      let top = event.clientY + 14;
+      if (left + width > window.innerWidth - 8) {
+        left = event.clientX - width - 14;
+      }
+      if (top + height > window.innerHeight - 8) {
+        top = event.clientY - height - 14;
+      }
+      tooltip.style.left = `${Math.max(8, left)}px`;
+      tooltip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.style.opacity = '0';
+    }
+
+    function showMessage(text, withReset) {
+      const card = textElement('div', 'message-card', '');
+      card.append(textElement('div', '', text));
+      messageBox.replaceChildren(card);
+      if (withReset) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn primary';
+        button.textContent = 'Reset filters';
+        button.addEventListener('click', resetFilters);
+        card.append(button);
+      }
+      messageBox.hidden = false;
+    }
+
+    function hideMessage() {
+      messageBox.hidden = true;
+    }
+
+    function fitToView(nodes, animate) {
+      const targets = (nodes && nodes.length > 0 ? nodes : rendered.nodes).filter((node) => Number.isFinite(node.x));
+      if (!svg || targets.length === 0) {
+        return;
+      }
+      const width = graphRoot.clientWidth;
+      const height = graphRoot.clientHeight;
+      const padding = 50;
+      const topInset = el('banner').hidden ? 0 : 56;
+      const usableHeight = Math.max(120, height - topInset);
+      const minX = Math.min(...targets.map((node) => node.x)) - padding;
+      const maxX = Math.max(...targets.map((node) => node.x)) + padding;
+      const minY = Math.min(...targets.map((node) => node.y)) - padding;
+      const maxY = Math.max(...targets.map((node) => node.y)) + padding;
+      const scale = Math.max(0.08, Math.min(1.6, Math.min(width / (maxX - minX), usableHeight / (maxY - minY))));
+      const transform = d3.zoomIdentity
+        .translate(width / 2, topInset + (usableHeight / 2))
+        .scale(scale)
+        .translate(-(minX + maxX) / 2, -(minY + maxY) / 2);
+      const duration = state.reducedMotion || animate === false ? 0 : 400;
+      svg.transition().duration(duration).call(zoomBehavior.transform, transform);
+    }
+
+    function centerOn(id) {
+      const node = rendered.nodes.find((item) => item.id === id);
+      if (!node || !svg) {
+        return;
+      }
+      const scale = Math.max(state.zoomK, 1.1);
+      const transform = d3.zoomIdentity
+        .translate(graphRoot.clientWidth / 2, graphRoot.clientHeight / 2)
+        .scale(scale)
+        .translate(-node.x, -node.y);
+      svg.transition().duration(state.reducedMotion ? 0 : 400).call(zoomBehavior.transform, transform);
+    }
+
+    function zoomBy(factor) {
+      svg.transition().duration(state.reducedMotion ? 0 : 200).call(zoomBehavior.scaleBy, factor);
+    }
+
+    function handleKeyboard(event) {
+      const target = event.target;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA');
+      if (event.key === 'Escape') {
+        if (typing) {
+          target.blur();
+        }
+        if (state.highlight) {
+          clearHighlight();
+          return;
+        }
+        if (state.focusMode) {
+          state.focusMode = false;
+          syncControls();
+          pendingFit = true;
+          renderGraph();
+        }
+        return;
+      }
+      if (typing || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      if (event.key === '/') {
+        event.preventDefault();
+        el('search-input').focus();
+        return;
+      }
+      if (event.key === 'f' || event.key === 'F') {
+        autoFit = true;
+        fitToView();
+        return;
+      }
+      if (event.key === '+' || event.key === '=') {
+        zoomBy(1.3);
+        return;
+      }
+      if (event.key === '-') {
+        zoomBy(1 / 1.3);
+        return;
+      }
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        const ordered = rendered.nodes.filter((node) => !node.synthetic).sort((left, right) => left.id.localeCompare(right.id));
+        if (ordered.length === 0) {
+          return;
+        }
+        let index = ordered.findIndex((node) => node.id === state.selectedId);
+        index = event.key === 'ArrowRight' ? index + 1 : index - 1;
+        index = (index + ordered.length) % ordered.length;
+        selectNode(ordered[index].id, {center: true});
+      }
+    }
+
+    function startTimeline() {
+      stopTimeline();
+      state.timelineRunning = true;
+      timelineTimer = window.setInterval(() => {
+        state.timelineValue = Math.min(1, state.timelineValue + 0.04);
+        if (state.timelineValue >= 1) {
+          stopTimeline();
+        }
+        syncControls();
+        renderGraph();
+      }, 450);
+    }
+
+    function stopTimeline() {
+      if (timelineTimer !== null) {
+        window.clearInterval(timelineTimer);
+        timelineTimer = null;
+      }
+      state.timelineRunning = false;
+    }
+
+    function timelineLabel() {
+      const percent = `${Math.round(state.timelineValue * 100)}%`;
+      const dated = sourceLinks.filter((link) => link.time !== null);
+      if (dated.length === 0) {
+        return percent;
+      }
+      const times = dated.map((link) => link.time);
+      const minTime = Math.min(...times);
+      const maxTime = Math.max(...times);
+      const current = minTime + ((maxTime - minTime) * state.timelineValue);
+      return new Date(current).toLocaleDateString(undefined, {dateStyle: 'medium'});
+    }
+
+    function assignTimelinePositions(links) {
+      const ranked = [...links].sort((left, right) => {
+        const leftValue = left.time === null ? Number.POSITIVE_INFINITY : left.time;
+        const rightValue = right.time === null ? Number.POSITIVE_INFINITY : right.time;
+        if (leftValue !== rightValue) {
+          return leftValue - rightValue;
+        }
+        return left.order - right.order;
+      });
+      const dated = links.filter((link) => link.time !== null);
+      if (dated.length >= 2) {
+        const minTime = Math.min(...dated.map((link) => link.time));
+        const maxTime = Math.max(...dated.map((link) => link.time));
+        for (const link of links) {
+          if (link.time === null || maxTime === minTime) {
+            link.position = 1;
+          } else {
+            link.position = (link.time - minTime) / (maxTime - minTime);
+          }
+        }
+        return;
+      }
+      ranked.forEach((link, index) => {
+        link.position = ranked.length <= 1 ? 1 : index / (ranked.length - 1);
+      });
+    }
+
+    function collectNeighborhood(centerId, links, hops) {
+      const graph = new Map();
+      for (const link of links) {
+        if (!graph.has(link.source)) {
+          graph.set(link.source, new Set());
+        }
+        if (!graph.has(link.target)) {
+          graph.set(link.target, new Set());
+        }
+        graph.get(link.source).add(link.target);
+        graph.get(link.target).add(link.source);
+      }
+      const seen = new Set([centerId]);
+      let frontier = [centerId];
+      for (let depth = 0; depth < hops; depth += 1) {
+        const next = [];
+        for (const id of frontier) {
+          for (const neighbor of graph.get(id) || []) {
+            if (!seen.has(neighbor)) {
+              seen.add(neighbor);
+              next.push(neighbor);
+            }
+          }
+        }
+        frontier = next;
+      }
+      return seen;
+    }
+
+    function shortestPath(fromId, toId, allowed) {
+      const passable = allowed || (() => true);
+      if (fromId === toId) {
+        return [fromId];
+      }
+      const previous = new Map([[fromId, null]]);
+      const queue = [fromId];
+      let head = 0;
+      while (head < queue.length) {
+        const current = queue[head];
+        head += 1;
+        for (const neighbor of [...(fullAdjacency.get(current) || [])].sort()) {
+          if (previous.has(neighbor) || !passable(neighbor)) {
+            continue;
+          }
+          previous.set(neighbor, current);
+          if (neighbor === toId) {
+            const path = [toId];
+            let step = current;
+            while (step !== null) {
+              path.unshift(step);
+              step = previous.get(step);
+            }
+            return path;
+          }
+          queue.push(neighbor);
+        }
+      }
+      return [];
+    }
+
+    function findComponents(ids, links) {
+      const neighbors = new Map(ids.map((id) => [id, []]));
+      for (const link of links) {
+        if (neighbors.has(link.source) && neighbors.has(link.target)) {
+          neighbors.get(link.source).push(link.target);
+          neighbors.get(link.target).push(link.source);
+        }
+      }
+      const visited = new Set();
+      const components = [];
+      for (const id of ids) {
+        if (visited.has(id)) {
+          continue;
+        }
+        const members = [];
+        const stack = [id];
+        visited.add(id);
+        while (stack.length > 0) {
+          const current = stack.pop();
+          members.push(current);
+          for (const neighbor of neighbors.get(current)) {
+            if (!visited.has(neighbor)) {
+              visited.add(neighbor);
+              stack.push(neighbor);
+            }
+          }
+        }
+        components.push({id: components.length, members});
+      }
+      return components;
+    }
+
+    function matchesSearch(node) {
+      if (state.search === '') {
+        return false;
+      }
+      return node.id.toLowerCase().includes(state.search) || String(node.full_name || '').toLowerCase().includes(state.search);
+    }
+
+    function exportJson() {
+      const data = {
+        title: payload.title,
+        generated_at: payload.generated_at,
+        overlay,
+        nodes: rendered.nodes.map(({id, full_name, followers, following, suspicious_score, sources, is_seed, synthetic}) => ({
+          id, full_name, followers, following, suspicious_score, sources, is_seed, synthetic: Boolean(synthetic)
+        })),
+        links: rendered.links.map((link) => ({
+          source: link.source.id || link.source,
+          target: link.target.id || link.target,
+          type: link.type,
+          width: link.width,
+          interaction_count: link.interaction_count,
+          last_interaction: link.last_interaction
+        }))
+      };
+      downloadBlob(`${payload.file_base}.json`, new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}));
+    }
+
+    function exportCsv() {
+      const quote = (value) => `"${String(value === undefined || value === null ? '' : value).replaceAll('"', '""')}"`;
+      const rows = [['source', 'target', 'type', 'weight', 'interaction_count', 'last_interaction'].join(',')];
+      for (const link of rendered.links) {
+        rows.push([
+          quote(link.source.id || link.source),
+          quote(link.target.id || link.target),
+          quote(link.type),
+          link.width,
+          link.interaction_count,
+          quote(link.last_interaction)
+        ].join(','));
+      }
+      downloadBlob(`${payload.file_base}.csv`, new Blob([rows.join('\n')], {type: 'text/csv'}));
+    }
+
+    function serializeSvg() {
+      const clone = svg.node().cloneNode(true);
+      const width = graphRoot.clientWidth;
+      const height = graphRoot.clientHeight;
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', width);
+      clone.setAttribute('height', height);
+      const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      background.setAttribute('width', '100%');
+      background.setAttribute('height', '100%');
+      background.setAttribute('fill', 'var(--surface-muted)');
+      clone.insertBefore(background, clone.firstChild);
+      const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      style.textContent = [
+        '.node-label{font:500 10px "IBM Plex Sans",sans-serif;fill:var(--text-secondary);paint-order:stroke;stroke:var(--label-halo);stroke-width:3px;stroke-linejoin:round}',
+        '.node-label.seed{font-size:12px;font-weight:600;fill:var(--text)}',
+        '.badge-mark{font:700 10px "IBM Plex Sans",sans-serif;fill:var(--on-mark)}'
+      ].join('');
+      clone.insertBefore(style, clone.firstChild);
+      const serialized = new XMLSerializer().serializeToString(clone);
+      return {source: resolveTokens(serialized), width, height};
+    }
+
+    function exportSvg() {
+      const {source} = serializeSvg();
+      downloadBlob(`${payload.file_base}.svg`, new Blob([source], {type: 'image/svg+xml'}));
+    }
+
+    function exportPng() {
+      const {source, width, height} = serializeSvg();
+      const ratio = window.devicePixelRatio || 1;
+      const url = URL.createObjectURL(new Blob([source], {type: 'image/svg+xml'}));
+      const image = new Image();
+      image.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+        const context = canvas.getContext('2d');
+        context.scale(ratio, ratio);
+        context.drawImage(image, 0, 0, width, height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            downloadBlob(`${payload.file_base}.png`, blob);
+          }
+        });
+      };
+      image.src = url;
+    }
+
+    function downloadBlob(filename, blob) {
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function pairKey(left, right) {
+      return left < right ? `${left}\u0000${right}` : `${right}\u0000${left}`;
+    }
+
+    function edgeDash(type) {
+      if (Object.prototype.hasOwnProperty.call(EDGE_DASHES, type)) {
+        return EDGE_DASHES[type];
+      }
+      return EDGE_DASHES.unknown;
+    }
+
+    function edgeSample(type) {
+      const namespace = 'http://www.w3.org/2000/svg';
+      const sample = document.createElementNS(namespace, 'svg');
+      sample.setAttribute('class', 'edge-sample');
+      sample.setAttribute('width', '22');
+      sample.setAttribute('height', '8');
+      sample.setAttribute('viewBox', '0 0 22 8');
+      sample.setAttribute('aria-hidden', 'true');
+      const line = document.createElementNS(namespace, 'line');
+      line.setAttribute('x1', '1');
+      line.setAttribute('y1', '4');
+      line.setAttribute('x2', '21');
+      line.setAttribute('y2', '4');
+      line.setAttribute('stroke-width', '1.8');
+      line.setAttribute('stroke-linecap', 'round');
+      line.style.stroke = 'var(--text-secondary)';
+      const dash = edgeDash(type);
+      if (dash) {
+        line.setAttribute('stroke-dasharray', dash);
+      }
+      sample.append(line);
+      return sample;
+    }
+
+    function severityOf(score) {
+      const value = Number(score) || 0;
+      return SEVERITY_LEVELS.find((level) => value >= level.min) || SEVERITY_LEVELS[SEVERITY_LEVELS.length - 1];
+    }
+
+    function severityColor(level) {
+      return `var(--${level.token || level.id})`;
+    }
+
+    function riskColor(score) {
+      return severityColor(severityOf(score));
+    }
+
+    function nodeKind(node) {
+      if (node.synthetic) {
+        return {label: 'Cluster', color: 'var(--text-secondary)'};
+      }
+      if (node.is_seed) {
+        return {label: 'Analyzed profile', color: seedColor.get(node.id) || 'var(--text)'};
+      }
+      const sources = overlay ? node.sources : [];
+      if (sources.length >= 2) {
+        return {label: `Shared · ${sources.length} profiles`, color: 'var(--text)'};
+      }
+      if (sources.length === 1) {
+        return {label: `Account · @${sources[0]}`, color: seedColor.get(sources[0]) || 'var(--text-secondary)'};
+      }
+      return {label: 'Account', color: 'var(--text-secondary)'};
+    }
+
+    function resolveTokens(source) {
+      const computed = getComputedStyle(document.documentElement);
+      return source.replace(/var\((--[a-z0-9-]+)\)/gi, (match, name) => computed.getPropertyValue(name).trim() || match);
+    }
+
+    function parseTimeValue(value) {
+      if (value === null || value === undefined || value === '') {
+        return null;
+      }
+      const asNumber = Number(value);
+      if (Number.isFinite(asNumber)) {
+        return asNumber < 1e11 ? asNumber * 1000 : asNumber;
+      }
+      const asDate = Date.parse(String(value));
+      return Number.isNaN(asDate) ? null : asDate;
+    }
+
+    function formatDate(value) {
+      const time = parseTimeValue(value);
+      if (time === null) {
+        return String(value || '');
+      }
+      return new Date(time).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat(undefined, {notation: value >= 10000 ? 'compact' : 'standard'}).format(value || 0);
+    }
+
+    function textElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) {
+        element.className = className;
+      }
+      element.textContent = text;
+      return element;
+    }
+
+    function colorDot(color) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = color || NEUTRAL_FILL;
+      return dot;
+    }
+
+    function badge(text, color) {
+      const element = document.createElement('span');
+      element.className = 'badge';
+      element.append(colorDot(color), text);
+      return element;
+    }
+
+    function metric(label, value) {
+      const element = document.createElement('div');
+      element.className = 'metric';
+      element.append(textElement('span', 'metric-label', label), textElement('span', 'metric-value', value));
+      return element;
+    }
+
+    function legendRow(marker, text) {
+      const row = document.createElement('div');
+      row.className = 'legend-row';
+      if (marker) {
+        row.append(marker);
+      }
+      row.append(text);
+      return row;
+    }
+  })();
+  </script>
+</body>
+</html>

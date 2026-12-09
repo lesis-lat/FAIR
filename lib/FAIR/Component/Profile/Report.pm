@@ -5,12 +5,18 @@ use warnings;
 use Getopt::Long qw(GetOptionsFromArray);
 use JSON::PP;
 
-use FAIR::Cache qw(load_cache);
+use FAIR::Cache  qw(load_cache);
+use Type::Params qw(signature);
+
+use FAIR::Types qw(CliArguments);
 
 our $VERSION = '0.0.1';
 
+my $new_check = signature(method => 1, positional => [CliArguments]);
+
 sub new {
-    my ($self, $message) = @_;
+    my @arguments = @_;
+    my ($self, $message) = $new_check ->(@arguments);
     my ($cache_path, $username);
 
     GetOptionsFromArray(
@@ -32,8 +38,8 @@ sub new {
     }
 
     my $json_encoder = JSON::PP -> new;
-    $json_encoder -> utf8;
-    $json_encoder -> pretty;
+    $json_encoder        -> utf8;
+    $json_encoder        -> pretty;
     return $json_encoder -> encode($cache -> {$username});
 }
 

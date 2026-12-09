@@ -3,6 +3,10 @@ package FAIR::Metrics;
 use strict;
 use warnings;
 use Exporter 'import';
+use Type::Params    qw(signature);
+use Types::Standard qw(Maybe Num Optional Str);
+
+use FAIR::Types qw(TimestampList);
 use Readonly;
 use Time::Seconds qw(ONE_HOUR);
 
@@ -18,8 +22,11 @@ our @EXPORT_OK = qw(
   fuzzy_high
 );
 
+my $entropy_check = signature(positional => [Optional [Maybe [Str]]]);
+
 sub entropy {
-    my ($text) = @_;
+    my @arguments = @_;
+    my ($text) = $entropy_check ->(@arguments);
     if (!defined $text || $text eq q{}) {
         return 0.0;
     }
@@ -40,9 +47,13 @@ sub entropy {
     return -$sum;
 }
 
+my $temporal_entropy_check =
+  signature(positional => [Optional [Maybe [TimestampList]]]);
+
 sub temporal_entropy {
-    my ($timestamps) = @_;
-    if (!$timestamps || ref($timestamps) ne 'ARRAY' || !@{$timestamps}) {
+    my @arguments = @_;
+    my ($timestamps) = $temporal_entropy_check ->(@arguments);
+    if (!$timestamps) {
         return 0.0;
     }
 
@@ -72,23 +83,28 @@ sub temporal_entropy {
     return -$sum;
 }
 
+my $burstiness_check =
+  signature(positional => [Optional [Maybe [TimestampList]]]);
+
 sub burstiness {
-    my ($timestamps) = @_;
-    if (!$timestamps || ref($timestamps) ne 'ARRAY' || @{$timestamps} < 2) {
+    my @arguments = @_;
+    my ($timestamps) = $burstiness_check ->(@arguments);
+    if (!$timestamps) {
+        return 0.0;
+    }
+
+    my @moments = grep { defined } @{$timestamps};
+    if (@moments < 2) {
         return 0.0;
     }
 
     my @intervals;
-    my $previous_timestamp = $timestamps -> [0];
-    for my $current_timestamp (@{$timestamps}[1 .. $#{$timestamps}]) {
+    my $previous_timestamp = $moments[0];
+    for my $current_timestamp (@moments[1 .. $#moments]) {
         my $seconds =
           $current_timestamp -> epoch - $previous_timestamp -> epoch;
         push @intervals, $seconds / ONE_HOUR;
         $previous_timestamp = $current_timestamp;
-    }
-
-    if (!@intervals) {
-        return 0.0;
     }
 
     my $mean = _mean(@intervals);
@@ -101,13 +117,21 @@ sub burstiness {
     return ($std - $mean) / $den;
 }
 
+my $transform_burstiness_check = signature(positional => [Num]);
+
 sub transform_burstiness {
-    my ($value) = @_;
+    my @arguments = @_;
+    my ($value) = $transform_burstiness_check ->(@arguments);
     return 1 - (($value + 1) / 2);
 }
 
+my $fuzzy_low_check =
+  signature(
+    positional => [Num, Optional [Maybe [Num]], Optional [Maybe [Num]]]);
+
 sub fuzzy_low {
-    my ($value, $lower_bound, $upper_bound) = @_;
+    my @arguments = @_;
+    my ($value, $lower_bound, $upper_bound) = $fuzzy_low_check ->(@arguments);
     if (!defined $lower_bound) {
         $lower_bound = 0.0;
     }
@@ -124,8 +148,14 @@ sub fuzzy_low {
     return ($upper_bound - $value) / ($upper_bound - $lower_bound);
 }
 
+my $fuzzy_high_check =
+  signature(
+    positional => [Num, Optional [Maybe [Num]], Optional [Maybe [Num]]]);
+
 sub fuzzy_high {
-    my ($value, $lower_bound, $upper_bound) = @_;
+    my @arguments = @_;
+    my ($value, $lower_bound, $upper_bound) =
+      $fuzzy_high_check ->(@arguments);
     if (!defined $lower_bound) {
         $lower_bound = $HALF;
     }
@@ -144,10 +174,7 @@ sub fuzzy_high {
 
 sub _mean {
     my @values = @_;
-    if (!@values) {
-        return 0.0;
-    }
-    my $sum = 0.0;
+    my $sum    = 0.0;
     for my $value (@values) {
         $sum += $value;
     }
@@ -156,9 +183,6 @@ sub _mean {
 
 sub _stddev {
     my ($values, $mean) = @_;
-    if (ref($values) ne 'ARRAY' || !@{$values}) {
-        return 0.0;
-    }
     my $variance = 0.0;
     for my $value (@{$values}) {
         $variance += ($value - $mean)**2;
@@ -169,10 +193,7 @@ sub _stddev {
 
 sub _log2 {
     my ($x) = @_;
-    if (!defined $x || $x <= 0) {
-        return 0;
-    }
-    return log $x / log 2;
+    return log($x) / log 2;
 }
 
 1;

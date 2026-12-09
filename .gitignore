@@ -1,5 +1,20 @@
 .DS_Store
 keys.env
 cache.json
+graph.json
+graph_*.json
 *.html
 *keys.env
+
+# Carton
+/local/
+
+# Devel::Cover
+cover_db/
+.claude/
+!lib/FAIR/Visualization/template.html
+cache.json.lock
+cache.json.tmp.*
+
+# Private analyses (profiles, graphs, pages and the API cache)
+/data/

@@ -3,35 +3,40 @@ package FAIR::Component::Graph::Connection;
 use strict;
 use warnings;
 use Getopt::Long qw(GetOptionsFromArray);
+use Readonly;
 
-use FAIR::Cache qw(load_graph);
-use FAIR::Graph qw(build_connection_report);
+use FAIR::Cache  qw(load_graph);
+use FAIR::Graph  qw(build_overlay_report);
+use Type::Params qw(signature);
 
-our $VERSION = '0.0.1';
+use FAIR::Types qw(CliArguments);
+
+our $VERSION = '0.0.2';
+
+Readonly my $MINIMUM_SEEDS => 2;
+
+my $new_check = signature(method => 1, positional => [CliArguments]);
 
 sub new {
-    my ($self, $message) = @_;
-    my ($compare_with, $graph_path, $username);
+    my @arguments = @_;
+    my ($self, $message) = $new_check ->(@arguments);
+    my ($graph_path, @seeds);
 
     GetOptionsFromArray(
         $message,
-        'compare-with=s' => \$compare_with,
-        'graph-path=s'   => \$graph_path,
-        'username=s'     => \$username,
+        'graph-path=s' => \$graph_path,
+        'seed=s'       => \@seeds,
     );
 
-    if (!defined $compare_with || $compare_with eq q{}) {
-        return 0;
-    }
     if (!defined $graph_path || $graph_path eq q{}) {
         return 0;
     }
-    if (!defined $username || $username eq q{}) {
+    if (scalar @seeds < $MINIMUM_SEEDS) {
         return 0;
     }
 
     my $graph = load_graph($graph_path);
-    return build_connection_report($graph, $username, $compare_with);
+    return build_overlay_report($graph, \@seeds);
 }
 
 1;

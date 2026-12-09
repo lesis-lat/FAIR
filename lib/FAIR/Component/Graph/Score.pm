@@ -4,21 +4,26 @@ use strict;
 use warnings;
 use Getopt::Long qw(GetOptionsFromArray);
 
-use FAIR::Cache qw(load_cache load_graph save_cache save_graph);
-use FAIR::Graph qw(compute_suspicious_scores);
+use FAIR::Cache  qw(load_cache load_graph save_cache save_graph);
+use FAIR::Graph  qw(compute_suspicious_scores);
+use Type::Params qw(signature);
 
-our $VERSION = '0.0.1';
+use FAIR::Types qw(CliArguments);
+
+our $VERSION = '0.0.2';
+
+my $new_check = signature(method => 1, positional => [CliArguments]);
 
 sub new {
-    my ($self, $message) = @_;
-    my ($cache_path, $compare_with, $graph_path, $username);
+    my @arguments = @_;
+    my ($self, $message) = $new_check ->(@arguments);
+    my ($cache_path, $graph_path, @usernames);
 
     GetOptionsFromArray(
         $message,
-        'cache-path=s'   => \$cache_path,
-        'compare-with=s' => \$compare_with,
-        'graph-path=s'   => \$graph_path,
-        'username=s'     => \$username,
+        'cache-path=s' => \$cache_path,
+        'graph-path=s' => \$graph_path,
+        'username=s'   => \@usernames,
     );
 
     if (!defined $cache_path || $cache_path eq q{}) {
@@ -27,16 +32,17 @@ sub new {
     if (!defined $graph_path || $graph_path eq q{}) {
         return 0;
     }
-    if (!defined $username || $username eq q{}) {
+
+    my @valid_usernames = grep { $_ ne q{} } @usernames;
+    if (!@valid_usernames) {
         return 0;
     }
 
     my $cache = load_cache($cache_path);
     my $graph = load_graph($graph_path);
 
-    compute_suspicious_scores($cache, $graph, $username);
-    if (defined $compare_with && $compare_with ne q{}) {
-        compute_suspicious_scores($cache, $graph, $compare_with);
+    for my $username (@valid_usernames) {
+        compute_suspicious_scores($cache, $graph, $username);
     }
 
     save_cache($cache_path, $cache);

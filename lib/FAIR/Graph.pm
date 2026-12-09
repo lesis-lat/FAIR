@@ -5,10 +5,19 @@ use warnings;
 use Exporter 'import';
 use English qw(-no_match_vars);
 use Readonly;
+use Type::Params    qw(signature);
+use Types::Standard qw(ArrayRef Int Maybe Optional Str);
+
+use FAIR::Types qw(
+  ApiKeyList CacheData ExploredSet FilePath Flag Hours NodeId PostsLimit
+  SocialGraph Username);
+use Time::HiRes qw();
 use Time::Piece;
 
 use FAIR::API   qw(fetch_profile fetch_posts extract_profile);
 use FAIR::Cache qw(
+  cache_is_own_write
+  load_cache
   save_cache
   save_graph
   graph_has_node
@@ -30,13 +39,16 @@ our @EXPORT_OK = qw(
   explore_users
   compute_suspicious_scores
   build_connection_report
+  build_overlay_report
+  overlay_sources
 );
 
 our $VERSION = '0.1.0';
 Readonly my $DEFAULT_POSTS_LIMIT              => 3;
-Readonly my $DEFAULT_PROFILE_TTL_HOURS        => 24;
-Readonly my $DEFAULT_POSTS_TTL_HOURS          => 12;
 Readonly my $SECONDS_PER_HOUR                 => 3600;
+Readonly my $STAT_INODE_INDEX                 => 1;
+Readonly my $STAT_SIZE_INDEX                  => 7;
+Readonly my $STAT_MTIME_INDEX                 => 9;
 Readonly my $ENGAGEMENT_THRESHOLD_DENOMINATOR => 200;
 Readonly my $SCORE_WEIGHT_BURST               => 0.35;
 Readonly my $SCORE_WEIGHT_TEMPORAL            => 0.25;
@@ -46,9 +58,23 @@ Readonly my $SCORE_WEIGHT_NAME                => 0.05;
 Readonly my $SCORE_NO_POSTS_ENGAGEMENT        => 0.40;
 Readonly my $SCORE_NO_POSTS_USERNAME          => 0.35;
 Readonly my $SCORE_NO_POSTS_NAME              => 0.25;
+Readonly my $MINIMUM_SHARED_SOURCES           => 2;
+
+my $update_graph_node_check = signature(
+    head  => [SocialGraph, Username],
+    named => [
+        full_name => Optional [Maybe [Str]],
+        followers => Optional [Maybe [Int]],
+        following => Optional [Maybe [Int]],
+    ],
+    bless => 0,
+);
 
 sub update_graph_node {
-    my ($graph, $username, %args) = @_;
+    my @arguments = @_;
+    my ($graph, $username, $checked_args) =
+      $update_graph_node_check ->(@arguments);
+    my %args = %{$checked_args};
 
     if (!graph_has_node($graph, $username)) {
         graph_add_node(
@@ -69,8 +95,29 @@ sub update_graph_node {
     return;
 }
 
+my $explore_users_check = signature(
+    named => [
+        username          => Username,
+        graph             => SocialGraph,
+        api_keys          => Optional [Maybe [ApiKeyList]],
+        cache             => Optional [Maybe [CacheData]],
+        cache_path        => FilePath,
+        explored          => Optional [Maybe [ExploredSet]],
+        depth             => Optional [Maybe [Int]],
+        max_depth         => Optional [Maybe [Int]],
+        posts_limit       => Optional [Maybe [PostsLimit]],
+        profile_ttl_hours => Optional [Maybe [Hours]],
+        posts_ttl_hours   => Optional [Maybe [Hours]],
+        graph_path        => Optional [Maybe [Str]],
+        reuse_saved_cache => Optional [Maybe [Flag]],
+    ],
+    bless => 0,
+);
+
 sub explore_users {
-    my (%args) = @_;
+    my @arguments      = @_;
+    my ($checked_args) = $explore_users_check ->(@arguments);
+    my %args           = %{$checked_args};
 
     my $username          = $args{username};
     my $api_keys          = $args{api_keys} || [];
@@ -81,10 +128,10 @@ sub explore_users {
     my $depth             = $args{depth}       // 1;
     my $max_depth         = $args{max_depth}   // 2;
     my $posts_limit       = $args{posts_limit} // $DEFAULT_POSTS_LIMIT;
-    my $profile_ttl_hours = $args{profile_ttl_hours}
-      // $DEFAULT_PROFILE_TTL_HOURS;
-    my $posts_ttl_hours = $args{posts_ttl_hours} // $DEFAULT_POSTS_TTL_HOURS;
-    my $graph_path      = $args{graph_path};
+    my $profile_ttl_hours = $args{profile_ttl_hours};
+    my $posts_ttl_hours   = $args{posts_ttl_hours};
+    my $graph_path        = $args{graph_path};
+    my $reuse_saved_cache = $args{reuse_saved_cache} // 1;
 
     if ($depth > $max_depth) {
         return;
@@ -97,6 +144,23 @@ sub explore_users {
     my $profile_data = $cache -> {$username};
     my $needs_fetch  = _needs_profile_fetch($profile_data, $profile_ttl_hours,
         $posts_ttl_hours,);
+    if ($needs_fetch && $reuse_saved_cache) {
+        my $saved_profile = _saved_profile($cache_path, $username, $cache);
+        if (
+            $saved_profile
+            && !_needs_profile_fetch(
+                $saved_profile, $profile_ttl_hours, $posts_ttl_hours
+            )
+          )
+        {
+            $cache -> {$username} = $saved_profile;
+            $profile_data         = $saved_profile;
+            $needs_fetch          = 0;
+        }
+    }
+    if (!$needs_fetch) {
+        print "[INFO] Using cached profile $username\n";
+    }
     my $fetch_error_message     = q{};
     my $fetch_attempts          = 0;
     my $empty_profile_responses = 0;
@@ -117,7 +181,7 @@ sub explore_users {
         $fetch_attempts          = $fetch_result -> {fetch_attempts};
         $empty_profile_responses = $fetch_result -> {empty_profile_responses};
     }
-    if (!$needs_fetch && $profile_data) {
+    if (!$needs_fetch) {
         _mark_cache_source($profile_data, 'cache');
     }
 
@@ -143,9 +207,6 @@ sub explore_users {
         following => $profile_data -> {following} // 0,
     );
 
-    if (!exists $profile_data -> {latest_posts}) {
-        return;
-    }
     _explore_profile_posts(
         profile_data      => $profile_data,
         username          => $username,
@@ -160,22 +221,49 @@ sub explore_users {
         graph_path        => $graph_path,
         profile_ttl_hours => $profile_ttl_hours,
         posts_ttl_hours   => $posts_ttl_hours,
+        reuse_saved_cache => $reuse_saved_cache,
     );
     return;
 }
 
+my %saved_cache_snapshots;
+
+sub _saved_profile {
+    my ($cache_path, $username, $cache) = @_;
+
+    if (!-e $cache_path) {
+        return;
+    }
+    if (cache_is_own_write($cache_path, $cache)) {
+        return;
+    }
+
+    my @status    = Time::HiRes::stat($cache_path);
+    my $signature = join q{:}, $status[$STAT_INODE_INDEX],
+      $status[$STAT_SIZE_INDEX], $status[$STAT_MTIME_INDEX];
+    my $snapshot = $saved_cache_snapshots{$cache_path};
+    if (!$snapshot || $snapshot -> {signature} ne $signature) {
+        $snapshot = {
+            signature => $signature,
+            data      => load_cache($cache_path),
+        };
+        $saved_cache_snapshots{$cache_path} = $snapshot;
+    }
+
+    return $snapshot -> {data}{$username};
+}
+
 sub _fetch_profile_data {
-    my (%args)             = @_;
+    my (%args)            = @_;
     my $username          = $args{username};
-    my $api_keys          = $args{api_keys} || [];
-    my $cache             = $args{cache}    || {};
+    my $api_keys          = $args{api_keys};
+    my $cache             = $args{cache};
     my $cache_path        = $args{cache_path};
     my $graph             = $args{graph};
     my $graph_path        = $args{graph_path};
     my $posts_limit       = $args{posts_limit};
-    my $profile_ttl_hours = $args{profile_ttl_hours}
-      // $DEFAULT_PROFILE_TTL_HOURS;
-    my $posts_ttl_hours = $args{posts_ttl_hours} // $DEFAULT_POSTS_TTL_HOURS;
+    my $profile_ttl_hours = $args{profile_ttl_hours};
+    my $posts_ttl_hours   = $args{posts_ttl_hours};
 
     my $profile_data;
     my $fetch_error_message     = q{};
@@ -186,25 +274,21 @@ sub _fetch_profile_data {
     for my $key (@{$api_keys}) {
         $fetch_attempts = $fetch_attempts + 1;
         print
-"[INFO] Fetching profile $username with key $fetch_attempts/$total_keys\n";
+          "[INFO] Fetching profile $username with key $fetch_attempts/$total_keys\n";
         my $fetch_ok = eval {
             my $raw_data = fetch_profile($username, $key);
             if ($raw_data) {
                 my $profile_info = extract_profile($raw_data);
-                if ($profile_info) {
-                    if (($profile_info -> {account_type} // q{}) ne 'Private')
-                    {
-                        my $posts =
-                          fetch_posts($username, $key, $posts_limit);
-                        $profile_info -> {latest_posts} = $posts;
-                    }
-                    _set_cache_metadata($profile_info, $profile_ttl_hours,
-                        $posts_ttl_hours,);
-                    $cache -> {$username} = $profile_info;
-                    save_cache($cache_path, $cache);
-                    $profile_data = $profile_info;
-                    _save_graph_snapshot($graph_path, $graph);
+                if ($profile_info -> {account_type} ne 'Private') {
+                    my $posts = fetch_posts($username, $key, $posts_limit);
+                    $profile_info -> {latest_posts} = $posts;
                 }
+                _set_cache_metadata($profile_info, $profile_ttl_hours,
+                    $posts_ttl_hours,);
+                $cache -> {$username} = $profile_info;
+                save_cache($cache_path, $cache);
+                $profile_data = $profile_info;
+                _save_graph_snapshot($graph_path, $graph);
             }
             if (!$raw_data) {
                 $empty_profile_responses = $empty_profile_responses + 1;
@@ -240,20 +324,17 @@ sub _save_graph_snapshot {
     if ($save_graph_ok) {
         return;
     }
-    my $error_message = $EVAL_ERROR;
-    if (defined $error_message && $error_message ne q{}) {
-        print "[WARN] Failed to save graph snapshot: $error_message";
-    }
+    print "[WARN] Failed to save graph snapshot: $EVAL_ERROR";
     return;
 }
 
 sub _handle_missing_profile {
-    my (%args)                   = @_;
+    my (%args)                  = @_;
     my $graph                   = $args{graph};
     my $username                = $args{username};
-    my $fetch_error_message     = $args{fetch_error_message}     // q{};
-    my $fetch_attempts          = $args{fetch_attempts}          // 0;
-    my $empty_profile_responses = $args{empty_profile_responses} // 0;
+    my $fetch_error_message     = $args{fetch_error_message};
+    my $fetch_attempts          = $args{fetch_attempts};
+    my $empty_profile_responses = $args{empty_profile_responses};
 
     update_graph_node(
         $graph,
@@ -264,23 +345,20 @@ sub _handle_missing_profile {
     );
     if ($fetch_error_message ne q{}) {
         print
-"[WARN] Could not fetch profile for $username: $fetch_error_message";
+          "[WARN] Could not fetch profile for $username: $fetch_error_message";
         return;
     }
     if ($fetch_attempts > 0) {
         my $msg = "[WARN] No profile data returned for $username";
         $msg = $msg . " after $fetch_attempts API key attempts";
-        if ($empty_profile_responses > 0) {
-            $msg = $msg . " ($empty_profile_responses empty responses)";
-        }
-        $msg = $msg . "\n";
+        $msg = $msg . " ($empty_profile_responses empty responses)\n";
         print $msg;
     }
     return;
 }
 
 sub _explore_profile_posts {
-    my (%args)             = @_;
+    my (%args)            = @_;
     my $profile_data      = $args{profile_data};
     my $username          = $args{username};
     my $graph             = $args{graph};
@@ -310,13 +388,14 @@ sub _explore_profile_posts {
             graph_path        => $graph_path,
             profile_ttl_hours => $profile_ttl_hours,
             posts_ttl_hours   => $posts_ttl_hours,
+            reuse_saved_cache => $args{reuse_saved_cache},
         );
     }
     return;
 }
 
 sub _explore_post_relations {
-    my (%args)     = @_;
+    my (%args)    = @_;
     my $post      = $args{post};
     my $username  = $args{username};
     my $graph     = $args{graph};
@@ -356,6 +435,7 @@ sub _explore_post_relations {
                 graph_path        => $args{graph_path},
                 profile_ttl_hours => $args{profile_ttl_hours},
                 posts_ttl_hours   => $args{posts_ttl_hours},
+                reuse_saved_cache => $args{reuse_saved_cache},
             );
         }
     }
@@ -404,10 +484,13 @@ sub _are_posts_fresh {
 
 sub _is_cache_timestamp_fresh {
     my ($cached_at, $ttl_hours) = @_;
+    if (!defined $ttl_hours) {
+        return 1;
+    }
     if (!defined $cached_at || $cached_at eq q{}) {
         return 0;
     }
-    if (!defined $ttl_hours || $ttl_hours <= 0) {
+    if ($ttl_hours <= 0) {
         return 0;
     }
     if ($cached_at !~ /^\d+$/xms) {
@@ -437,20 +520,22 @@ sub _cache_meta_hash {
 
 sub _set_cache_metadata {
     my ($profile_info, $profile_ttl_hours, $posts_ttl_hours) = @_;
-    my $now_epoch = time;
-    my $profile_expires_at =
-      $now_epoch + _hours_to_seconds($profile_ttl_hours);
+    my $now_epoch  = time;
     my $cache_meta = {
-        profile_cached_at  => $now_epoch,
-        profile_expires_at => $profile_expires_at,
-        last_source        => 'api',
+        profile_cached_at => $now_epoch,
+        last_source       => 'api',
     };
+    if (defined $profile_ttl_hours) {
+        $cache_meta -> {profile_expires_at} =
+          $now_epoch + _hours_to_seconds($profile_ttl_hours);
+    }
 
     if (exists $profile_info -> {latest_posts}) {
-        my $posts_expires_at =
-          $now_epoch + _hours_to_seconds($posts_ttl_hours);
-        $cache_meta -> {posts_cached_at}  = $now_epoch;
-        $cache_meta -> {posts_expires_at} = $posts_expires_at;
+        $cache_meta -> {posts_cached_at} = $now_epoch;
+        if (defined $posts_ttl_hours) {
+            $cache_meta -> {posts_expires_at} =
+              $now_epoch + _hours_to_seconds($posts_ttl_hours);
+        }
     }
 
     $profile_info -> {cache_meta} = $cache_meta;
@@ -469,7 +554,7 @@ sub _mark_cache_source {
 }
 
 sub _upsert_interaction_edge {
-    my (%args)            = @_;
+    my (%args)           = @_;
     my $graph            = $args{graph};
     my $username         = $args{username};
     my $related_user     = $args{related_user};
@@ -477,8 +562,7 @@ sub _upsert_interaction_edge {
     my $post_id          = $args{post_id};
 
     if (graph_has_edge($graph, $username, $related_user)) {
-        my $edge_data =
-          graph_get_edge($graph, $username, $related_user) || {};
+        my $edge_data    = graph_get_edge($graph, $username, $related_user);
         my $interactions = $edge_data -> {interactions} || [];
         push @{$interactions},
           {
@@ -508,8 +592,13 @@ sub _upsert_interaction_edge {
     return;
 }
 
+my $compute_suspicious_scores_check =
+  signature(positional => [CacheData, SocialGraph, Username]);
+
 sub compute_suspicious_scores {
-    my ($cache, $graph, $main_user) = @_;
+    my @arguments = @_;
+    my ($cache, $graph, $main_user) =
+      $compute_suspicious_scores_check ->(@arguments);
 
     for my $node (graph_nodes($graph)) {
         if ($node eq $main_user) {
@@ -619,8 +708,13 @@ sub compute_suspicious_scores {
     return;
 }
 
+my $build_connection_report_check =
+  signature(positional => [SocialGraph, Username, Username]);
+
 sub build_connection_report {
-    my ($graph, $left_user, $right_user) = @_;
+    my @arguments = @_;
+    my ($graph, $left_user, $right_user) =
+      $build_connection_report_check ->(@arguments);
     my $path = graph_shortest_path($graph, $left_user, $right_user);
     my $shared_neighbors =
       graph_shared_neighbors($graph, $left_user, $right_user);
@@ -643,13 +737,107 @@ sub build_connection_report {
     }
 
     return {
-        has_connection     => $has_connection,
-        is_direct          => $is_direct_connection,
-        path               => $path,
-        path_length        => $path_length,
-        shared_neighbors   => $shared_neighbors,
-        shared_count       => scalar @{$shared_neighbors},
+        has_connection   => $has_connection,
+        is_direct        => $is_direct_connection,
+        path             => $path,
+        path_length      => $path_length,
+        shared_neighbors => $shared_neighbors,
+        shared_count     => scalar @{$shared_neighbors},
     };
+}
+
+my $build_overlay_report_check =
+  signature(positional => [SocialGraph, ArrayRef [Username]]);
+
+sub build_overlay_report {
+    my @arguments = @_;
+    my ($graph, $seeds) = $build_overlay_report_check ->(@arguments);
+    my @pairs;
+    my @bridges;
+    my %seed_node_counts = map { $_ => 0 } @{$seeds};
+    my %is_seed          = map { $_ => 1 } @{$seeds};
+
+    for my $left_index (0 .. $#{$seeds}) {
+        for my $right_index ($left_index + 1 .. $#{$seeds}) {
+            my $left_user  = $seeds -> [$left_index];
+            my $right_user = $seeds -> [$right_index];
+            my $report =
+              build_connection_report($graph, $left_user, $right_user);
+            push @pairs,
+              {
+                left  => $left_user,
+                right => $right_user,
+                %{$report},
+              };
+        }
+    }
+
+    my %degree;
+    my $edges = $graph -> {edges};
+    for my $source (keys %{$edges}) {
+        for my $target (keys %{$edges -> {$source} || {}}) {
+            $degree{$source}++;
+            $degree{$target}++;
+        }
+    }
+
+    for my $node (sort { $a cmp $b } graph_nodes($graph)) {
+        my $sources = overlay_sources($graph, $node);
+        for my $source (@{$sources}) {
+            if (exists $seed_node_counts{$source}) {
+                $seed_node_counts{$source} = $seed_node_counts{$source} + 1;
+            }
+        }
+        if (scalar @{$sources} < $MINIMUM_SHARED_SOURCES) {
+            next;
+        }
+        my $node_is_seed = 0;
+        if ($is_seed{$node}) {
+            $node_is_seed = 1;
+        }
+        push @bridges,
+          {
+            id      => $node,
+            sources => $sources,
+            is_seed => $node_is_seed,
+            degree  => $degree{$node} // 0,
+          };
+    }
+
+    @bridges = sort { _compare_bridges($a, $b) } @bridges;
+
+    return {
+        seeds            => [@{$seeds}],
+        pairs            => \@pairs,
+        bridges          => \@bridges,
+        seed_node_counts => \%seed_node_counts,
+    };
+}
+
+sub _compare_bridges {
+    my ($left_bridge, $right_bridge) = @_;
+    my $left_sources  = scalar @{$left_bridge  -> {sources}};
+    my $right_sources = scalar @{$right_bridge -> {sources}};
+
+    return
+         $right_sources <=> $left_sources
+      || $right_bridge -> {degree} <=> $left_bridge -> {degree}
+      || $left_bridge -> {id} cmp $right_bridge -> {id};
+}
+
+my $overlay_sources_check = signature(positional => [SocialGraph, NodeId]);
+
+sub overlay_sources {
+    my @arguments = @_;
+    my ($graph, $node) = $overlay_sources_check ->(@arguments);
+    my $attributes = graph_get_node($graph, $node) || {};
+    my $sources    = $attributes -> {overlay_sources};
+    if (ref($sources) ne 'ARRAY') {
+        return [];
+    }
+
+    my @valid_sources = grep { defined && $_ ne q{} } @{$sources};
+    return \@valid_sources;
 }
 
 sub _parse_date {

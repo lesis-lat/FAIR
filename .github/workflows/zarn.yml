@@ -13,8 +13,7 @@ jobs:
       uses: actions/checkout@v7
       
     - name: Perform Static Analysis
-      uses: htrgouvea/zarn@0.0.9
-
+      uses: htrgouvea/zarn@32a912a1af0522015f34f17d92b557b296430d68 # 0.0.9
     - name: Send result to Github Security
       uses: github/codeql-action/upload-sarif@v4
       with:

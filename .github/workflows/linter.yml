@@ -10,12 +10,17 @@ on:
       - main
       - develop
 
+permissions:
+  contents: read
+
 jobs:
   critic:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Run Perl::Critic
-      uses: natanlao/perl-critic-action@v1.1
+      uses: natanlao/perl-critic-action@ed96e067762d9848f11050ff0a8c05a7d902174d # v1.1
       with:
         files: critic
